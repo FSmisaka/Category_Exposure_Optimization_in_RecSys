@@ -39,5 +39,7 @@ venv/
 # Project directories
 /data/*
 !/data/.gitkeep
+/checkpoint/
+/results/
 /figures/
 /docs/
