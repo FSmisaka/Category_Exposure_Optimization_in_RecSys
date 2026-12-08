@@ -38,12 +38,13 @@ def time_boundary(timestamps, fraction):
     return boundary
 
 
-def kuai_rec(raw_root: Path, history_fraction, watch_threshold):
+def kuai_rec(raw_root: Path, history_fraction, watch_threshold, *, history_end=None):
     path = release_data(raw_root, "kuairec", "small_matrix.csv")
     raw = pd.read_csv(path / "small_matrix.csv", usecols=PAIR + ["timestamp", "watch_ratio"])
     raw = raw.loc[np.isfinite(raw["timestamp"])].copy()
     raw[TIME] = (raw.pop("timestamp") * 1000).round().astype(np.int64)
-    history_end = time_boundary(raw[TIME], history_fraction)
+    if history_end is None:
+        history_end = time_boundary(raw[TIME], history_fraction)
     history = raw.loc[raw[TIME] < history_end, PAIR]
     feedback = raw.loc[(raw[TIME] >= history_end) & np.isfinite(raw["watch_ratio"])].copy()
     feedback["reward"] = (feedback["watch_ratio"] >= watch_threshold).astype(np.int8)

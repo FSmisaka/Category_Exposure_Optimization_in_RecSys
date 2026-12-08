@@ -80,6 +80,7 @@ def candidate_batches(feedback, bounds, top_n, pool_size):
 def generate_logs(staged, settings, batches, catalog, item_category, category_ids,
                   items_q, categories_g, preference, users, args):
     metrics = {name: np.zeros((len(SPLITS), 4)) for name in settings}
+    available_categories = np.zeros(len(SPLITS), dtype=int)
     with ExitStack() as stack:
         writers = {}
         for name in settings:
@@ -91,6 +92,7 @@ def generate_logs(staged, settings, batches, catalog, item_category, category_id
             item_ids = batch["video_id"].to_numpy()
             item_indices = catalog.get_indexer(item_ids)
             item_categories = item_category[item_indices]
+            available_categories[window] += len(np.unique(item_categories))
             item_q = items_q[item_indices]
             user_preference = preference[users.get_loc(user)]
             timestamp = batch[TIME].to_numpy()
@@ -116,7 +118,7 @@ def generate_logs(staged, settings, batches, catalog, item_category, category_id
                         int(reward), "" if np.isnan(ratio) else ratio,
                         *("" if np.isnan(value) else int(value) for value in signals),
                     ))
-    return metrics
+    return metrics, available_categories
 
 
 def summarize(metrics, top_n):
@@ -189,15 +191,18 @@ def build_dataset(dataset, args, settings):
             save_features(staged / name, counts, users, catalog, category_ids, item_category,
                           item_counts, category_counts, preference)
         batches = candidate_batches(feedback, bounds, args.top_n, args.pool_size)
-        metrics = generate_logs(staged, settings, batches, catalog, item_category, category_ids,
+        metrics, available = generate_logs(staged, settings, batches, catalog, item_category, category_ids,
                                 np.log1p(item_counts), np.log1p(category_counts), preference,
                                 users, args)
         for name, weights in settings.items():
             summary = summarize(metrics[name], args.top_n)
+            for window, split in enumerate(SPLITS):
+                summary[split]["mean_pool_categories"] = available[window] / summary[split]["slates"]
             write_json(staged / name / METADATA, {
                 "build_id": build_id, "dataset": dataset, "exposure": name, **asdict(weights),
                 "kappa": args.kappa, "seed": args.seed, "top_n": args.top_n,
                 "pool_size": args.pool_size, "history_end_ms_exclusive": history_end,
+                "history_fraction": args.history_fraction if dataset == "kuairec" else None,
                 "split_boundaries_ms": bounds, "split_ratios": args.split_ratios,
                 "reward_type": reward_type,
                 "watch_threshold": args.watch_threshold if dataset == "kuairec" else None,
@@ -213,8 +218,8 @@ def main():
     parser.add_argument("--dataset", required=True, choices=(*DATASETS, "all"))
     parser.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
     parser.add_argument("--output-dir", type=Path, default=Path("data/processed"))
-    parser.add_argument("--top-n", type=int, default=5)
-    parser.add_argument("--pool-size", type=int, default=25)
+    parser.add_argument("--top-n", type=int)
+    parser.add_argument("--pool-size", type=int)
     parser.add_argument("--kappa", type=float, default=50)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--history-fraction", type=float, default=0.25)
@@ -228,8 +233,6 @@ def main():
     parser.add_argument("--lambda-g", type=float)
     parser.add_argument("--lambda-q", type=float)
     args = parser.parse_args()
-    if args.top_n < 1 or args.pool_size <= args.top_n:
-        parser.error("--top-n must be positive and --pool-size must be greater than --top-n")
     if (args.seed < 0 or not math.isfinite(args.kappa) or args.kappa <= 0
             or not 0 < args.history_fraction < 1 or not math.isfinite(args.watch_threshold)
             or args.watch_threshold < 0):
@@ -262,7 +265,14 @@ def main():
 
     for dataset in DATASETS if args.dataset == "all" else (args.dataset,):
         try:
-            build_dataset(dataset, args, settings)
+            options = argparse.Namespace(**vars(args))
+            if options.top_n is None:
+                options.top_n = 10 if dataset == "kuairec" else 5
+            if options.pool_size is None:
+                options.pool_size = 50 if dataset == "kuairec" else 25
+            if options.top_n < 1 or options.pool_size <= options.top_n:
+                parser.error("--pool-size must exceed a positive --top-n")
+            build_dataset(dataset, options, settings)
         except (ValueError, OSError) as exc:
             parser.exit(1, f"{dataset}: {exc}\n")
 

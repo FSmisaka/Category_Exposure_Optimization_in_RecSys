@@ -1,16 +1,20 @@
-# 环境配置
+# 推荐系统中的类别曝光优化
 
-在项目根目录使用 Python 3.11。
+本项目利用 KuaiRec 和 KuaiRand 的真实用户反馈构建三档曝光日志，研究偏好和流行度如何影响训练数据及推荐效果。仓库提供日志构建、时间切分、八种推荐模型的训练与评测，并在 KuaiRec 上比较原排序与类别重排。
+
+## 环境配置
+
+在项目根目录创建虚拟环境。KuaiRec 重排实验使用 Python 3.12 和 CPU 运行。
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install numpy pandas scipy torch
+python -m pip install -r requirements.txt
 ```
 
-# 下载原始数据
+## 下载原始数据
 
-## KuaiRec
+### KuaiRec
 
 解压至 `data/raw/KuaiRec 2.0/data/`，程序读取 `small_matrix.csv` 和 `item_categories.csv`。 [KuaiRec 官网](https://kuairec.com/#data-descriptions) · [Zenodo 下载](https://zenodo.org/records/18164998)
 
@@ -20,7 +24,7 @@ curl -fL https://zenodo.org/records/18164998/files/KuaiRec.zip -o data/raw/KuaiR
 unzip data/raw/KuaiRec.zip -d data/raw
 ```
 
-## KuaiRand
+### KuaiRand
 
 已有数据可将 `KuaiRand-1K` 和 `KuaiRand-27K` 链接到 `data/raw/`。两版解压后分别约 4.3 GB 和 46 GB。 [KuaiRand 官网](https://kuairand.com/#three-versions-and-suggestions) · [Zenodo 下载](https://zenodo.org/records/10439422)
 
@@ -33,7 +37,7 @@ for version in 1K 27K; do
 done
 ```
 
-# 生成三档曝光日志
+## 生成三档曝光日志
 
 ```bash
 python -m src.data.build --dataset all
@@ -41,6 +45,8 @@ python -m src.data.build --dataset all
 ```
 
 用历史互动矩阵计算类目偏好和流行度，先抽取类目配额，再在类目内抽取视频并回放真实反馈。三档共用候选池、随机种子和 $\kappa=50$。
+
+KuaiRec 在每位用户的同一时间窗内按时间分池，默认从最多 50 条候选中展示 10 条。KuaiRand-1K 和 KuaiRand-27K 默认从最多 25 条中展示 5 条。可通过 `--pool-size` 和 `--top-n` 调整。
 
 KuaiRec 取最早约 25% 的有效时间记录作历史，默认以 `watch_ratio >= 1` 为反馈。KuaiRand 用早期常规日志作历史，用随机日志的 `is_click` 回放。 [KuaiRand 字段说明](https://kuairand.com/#data-descriptions)
 
@@ -58,7 +64,7 @@ python -m src.data.build --dataset kuairand-1K --exposure custom --lambda-h 3 --
 
 结果写入 `data/processed/<数据集>/<档位>/`。`recommendation_logs.csv.gz` 按 `slate_id` 分组即为推荐列表，`metadata.json` 记录参数及时间边界。
 
-# 切分训练、验证和测试集
+## 切分训练、验证和测试集
 
 ```bash
 python -m src.data.split --dataset all
@@ -68,9 +74,9 @@ python -m src.data.split --dataset kuairec --exposure preference
 
 按候选事件时间约 70%／15%／15% 定界，三档共享边界和列表 ID。每个用户–视频对只保留最早的回放记录，完整列表归入同一集合。可在构造时用 `--split-ratios` 调整边界比例。
 
-每档生成 `train.csv.gz`、`validation.csv.gz` 和 `test.csv.gz`。重建日志后需重新切分。
+同一用户可以出现在不同时间窗。每档生成 `train.csv.gz`、`validation.csv.gz` 和 `test.csv.gz`。重建日志后需重新切分。
 
-# 训练和测试基线模型
+## 训练和测试基线模型
 
 特征交叉模型为 `wide_deep`、`dcn`、`deepfm`、`autoint`，序列模型为 `din`、`dien`、`sasrec`、`caser`。每个模型的超参数在 `src/config/<模型>.py`，共用训练参数在 [src/config/common.py](src/config/common.py)。
 
@@ -88,7 +94,31 @@ python -m src.evaluation.evaluator --dataset all --exposure all --model all
 
 - 检查点在 `checkpoint/<数据集>/<档位>/<模型>/best.pt`。
 - 逐轮训练损失和验证 LogLoss 在 `results/<数据集>/<档位>/<模型>/train.json`。
-- 测试指标在同目录的 `test.json`，含 AUC、LogLoss、NDCG@3 和 Recall@3。排序指标仅统计含正反馈的列表。
+- 测试指标在同目录的 `test.json`，含已展示视频上的 AUC、LogLoss，以及日志列表内的 NDCG@3 和 Recall@3。排序指标仅统计含正反馈的列表。
 
 实现参考 [fun-rec](https://github.com/datawhalechina/fun-rec/tree/5f7bd84d4403b5f92b6bedbd31e3984ef00a4572/src/funrec/models) 与 [Reasoning4GenRec-Reproduction 的 Caser](https://github.com/FSmisaka/Reasoning4GenRec-Reproduction/blob/a8cdd952b496851fe5de40aec211536f002638c6/src/models/caser.py)。
 
+## KuaiRec 共同候选池与类别重排
+
+在验证窗和测试窗内，分别将每位用户有观看反馈的视频合为一个候选池（上限 1,000 条）。所有曝光档位、模型和种子共用同一窗口的候选视频及其反馈。每个后端先按预测概率选出 10 条，两种重排方法再从整个池中重选 10 条。
+
+日志按 30 个原始类别生成。重排时用早期用户画像将这 30 类聚成 5 组，再从相似用户的训练列表估计每组占不同席位时的正反馈率。MTEF 按多给一席带来的组内正反馈率变化调整候选分数；EHG（Expected Hit Gain，预期命中数增量）按该组预期正反馈总条数的变化调整分数。[重排实现](src/models/UpliftRec.py)
+
+MTEF 与 EHG 共用十档候选权重 `0, 0.002, 0.005, 0.01, 0.025, 0.05, 0.1, 0.2, 0.4, 1`。对每个后端、曝光档位和日志种子，两种方法分别按验证集用户平均 NDCG@10 选权重，同分取较小值。测试集汇报同一张 Top-10 列表的 Recall@10 和 NDCG@10。[实验配置](src/config/UpliftRec.py)
+
+### 复现曝光分析与重排实验
+
+准备好 KuaiRec 原始数据后，在仓库根目录运行以下命令。该入口会依次生成和切分日志、训练后端、评测重排并汇总结果，默认覆盖三档曝光、八种后端和五个曝光种子（42、71、103、137、211），后端训练种子固定为 42。[复现脚本](src/evaluation/kuairec_report.py)
+
+```bash
+python -m src.evaluation.kuairec_report
+```
+
+已有该入口生成的日志和检查点时，可单独执行评测与汇总。
+
+```bash
+python -m src.evaluation.kuairec_report --stage evaluate
+python -m src.evaluation.kuairec_report --stage summarize
+```
+
+结果保存在 `results/kuairec_report/summary/`。其中 `kuairec_exposure.pdf` 展示三档曝光的类别份额和同池选片重合度（报告 5.2），`main_table.csv` 给出共同候选池上的测试结果（报告 5.3）。逐次选中的权重和测试指标见 `policy_per_seed.csv`，完整验证集得分见 `validation_grid.csv`。
