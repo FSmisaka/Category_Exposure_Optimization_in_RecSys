@@ -17,6 +17,8 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
+from src.config.UpliftRec import LOG_POOL_SIZE, TOP_K
+
 from .datasets import (DATASETS, FEEDBACK, PAIR, TIME, interaction_counts, kuai_rand,
                        kuai_rec, primary_category, time_boundary)
 from .exposure import PRESETS, Weights, select_items
@@ -191,9 +193,10 @@ def build_dataset(dataset, args, settings):
             save_features(staged / name, counts, users, catalog, category_ids, item_category,
                           item_counts, category_counts, preference)
         batches = candidate_batches(feedback, bounds, args.top_n, args.pool_size)
-        metrics, available = generate_logs(staged, settings, batches, catalog, item_category, category_ids,
-                                np.log1p(item_counts), np.log1p(category_counts), preference,
-                                users, args)
+        metrics, available = generate_logs(
+            staged, settings, batches, catalog, item_category, category_ids,
+            np.log1p(item_counts), np.log1p(category_counts), preference, users, args,
+        )
         for name, weights in settings.items():
             summary = summarize(metrics[name], args.top_n)
             for window, split in enumerate(SPLITS):
@@ -267,9 +270,9 @@ def main():
         try:
             options = argparse.Namespace(**vars(args))
             if options.top_n is None:
-                options.top_n = 10 if dataset == "kuairec" else 5
+                options.top_n = TOP_K if dataset == "kuairec" else 5
             if options.pool_size is None:
-                options.pool_size = 50 if dataset == "kuairec" else 25
+                options.pool_size = LOG_POOL_SIZE if dataset == "kuairec" else 25
             if options.top_n < 1 or options.pool_size <= options.top_n:
                 parser.error("--pool-size must exceed a positive --top-n")
             build_dataset(dataset, options, settings)

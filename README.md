@@ -2,9 +2,21 @@
 
 本项目利用 KuaiRec 和 KuaiRand 的真实用户反馈构建三档曝光日志，研究偏好和流行度如何影响训练数据及推荐效果。仓库提供日志构建、时间切分、八种推荐模型的训练与评测，并在 KuaiRec 上比较原排序与类别重排。
 
+## 代码结构与运行入口
+
+| 目录 | 职责 | 主要文件 |
+| --- | --- | --- |
+| [src/data](src/data) | 读取原始数据、分配类别名额、生成曝光日志并按时间切分 | `datasets.py`、`exposure.py`、`build.py`、`split.py` |
+| [src/config](src/config) | 共用训练参数、各后端结构和重排参数 | `common.py`、各模型配置、`UpliftRec.py` |
+| [src/models](src/models) | 八个视频打分模型和基于类别响应的重排 | 各后端实现、`UpliftRec.py` |
+| [src/train](src/train) | 构造训练特征与历史序列、按验证损失保存最优模型 | `data.py`、`trainer.py` |
+| [src/evaluation](src/evaluation) | 日志评测、共同候选池评测、实验汇总与绘图 | `evaluator.py`、`user_pool.py`、`kuairec_report.py`、`report_summary.py` |
+
+单独评测后端时，依次运行 `src.data.build`、`src.data.split`、`src.train.trainer` 和 `src.evaluation.evaluator`，在已展示的列表内计算排序指标。复现 KuaiRec 共同候选池 Top-10 实验时，准备好原始数据后直接运行 [一键复现入口](#复现曝光分析与重排实验)，它会自行构建独立的日志和检查点。
+
 ## 环境配置
 
-在项目根目录创建虚拟环境。KuaiRec 重排实验使用 Python 3.12 和 CPU 运行。
+在项目根目录创建虚拟环境。KuaiRec 重排实验使用 Python 3.12 和 CPU 运行。日志构建依赖 POSIX 文件锁，可在 macOS、Linux 或 WSL 中运行。
 
 ```bash
 python -m venv .venv
@@ -121,4 +133,19 @@ python -m src.evaluation.kuairec_report --stage evaluate
 python -m src.evaluation.kuairec_report --stage summarize
 ```
 
-结果保存在 `results/kuairec_report/summary/`。其中 `kuairec_exposure.pdf` 展示三档曝光的类别份额和同池选片重合度（报告 5.2），`main_table.csv` 给出共同候选池上的测试结果（报告 5.3）。逐次选中的权重和测试指标见 `policy_per_seed.csv`，完整验证集得分见 `validation_grid.csv`。
+首次运行可先用一个种子和一个后端验证完整流程。单独指定输出目录，方便保留完整实验的汇总结果。
+
+```bash
+python -m src.evaluation.kuairec_report --seeds 42 --models deepfm --output-dir results/quick_check
+```
+
+完整实验按种子保存到 `results/kuairec_report/<种子>/`。汇总文件位于 `results/kuairec_report/summary/`。
+
+| 查看内容 | 文件 |
+| --- | --- |
+| 每百次训练曝光中，用户历史前 3、前 5 类和全局热门前 10%、前 20% 视频的出现次数 | `kuairec_familiar_popular.pdf`、`logging_rows.csv` |
+| 原始类别份额和同池列表重合数 | `kuairec_exposure.pdf`、`logging_shares.csv`、`logging_overlaps.csv` |
+| 主表、各后端均值和用户配对置信区间 | `main_table.csv`、`policy_means.csv`、`paired_intervals.csv` |
+| 每轮实验的最优权重、测试得分和完整验证网格 | `policy_per_seed.csv`、`validation_grid.csv` |
+
+原始数据、处理后的日志、模型检查点和运行结果分别存放在本地的 `data/`、`checkpoint/` 或 `results/` 下，由 Git 忽略。

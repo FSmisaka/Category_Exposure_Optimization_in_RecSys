@@ -21,7 +21,7 @@ from src.train.runtime import atomic_target, write_result
 from src.train.trainer import train_exposure
 
 from .metrics import metrics, predict
-from .report_summary import summarize
+from .report_summary import exposure_rates, summarize
 from .user_pool import evaluate, user_pools
 
 
@@ -53,6 +53,7 @@ def evaluate_seed(args, root, seed):
         raise ValueError("Build the logs with the report settings before evaluation")
     pools = user_pools(args.raw_dir, meta)
     mapping = history_groups(first.folder)
+    users = np.union1d(pools["validation"].user, pools["test"].user)
     log_stats, shares, overlap = [], [], []
     videos, identities = {}, None
     for exposure in EXPOSURES:
@@ -69,10 +70,14 @@ def evaluate_seed(args, root, seed):
         fractions = train.category_id.value_counts(normalize=True)
         for category in mapping:
             shares.append(dict(exposure=exposure, category=category, share=fractions.get(category, 0.)))
-        log_stats.append(dict(exposure=exposure, **log.metadata["splits"]["train"],
-                              reward_pct=100 * train.reward.mean(), top_share=fractions.max()))
+        log_stats.append({
+            "exposure": exposure,
+            **log.metadata["splits"]["train"],
+            "reward_pct": 100 * train.reward.mean(),
+            "top_share": fractions.max(),
+            **exposure_rates(folder, train),
+        })
         response = UpliftRec.fit(folder, category_groups=mapping, **FIT)
-        users = np.unique(np.concatenate([p.user for p in pools.values()]))
         rates = np.stack([response.estimate_response(uid)[0] for uid in users])
         curves = {name: (rates[np.searchsorted(users, p.user)], response.candidate_groups(p.ids))
                   for name, p in pools.items()}

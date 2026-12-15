@@ -4,10 +4,40 @@ import json
 
 import numpy as np
 import pandas as pd
+from scipy import sparse
 
 from src.config.UpliftRec import TOP_K, WEIGHT_GRIDS
 from src.config.common import EXPOSURES
+from src.train.data import LoggedSplits
 from src.train.runtime import atomic_target
+
+
+def exposure_rates(folder, train):
+    """Count familiar-category and popular-video displays per 100 training records."""
+    users = pd.Index(pd.read_csv(folder / "users.csv").user_id)
+    categories = pd.Index(pd.read_csv(folder / "categories.csv", dtype=str).category_id)
+    shares = sparse.load_npz(folder / "category_preferences.npz").toarray()
+    user_rows = users.get_indexer(train.user_id)
+    category_cols = categories.get_indexer(train.category_id)
+    if (user_rows < 0).any() or (category_cols < 0).any():
+        raise ValueError(f"Training records and historical profiles disagree in {folder}")
+
+    rates = {}
+    ordered = np.sort(shares, axis=1)
+    for k in (3, 5):
+        # Categories tied at the boundary split the remaining top-k places equally.
+        cutoff = ordered[:, -k, None]
+        above, tied = shares > cutoff, shares == cutoff
+        remaining = k - above.sum(axis=1)
+        membership = above + tied * (remaining / tied.sum(axis=1))[:, None]
+        rates[f"familiar_{k}"] = 100 * membership[user_rows, category_cols].mean()
+
+    counts = pd.read_csv(folder / "items.csv").set_index("video_id").history_count
+    displayed = counts.loc[train.video_id]
+    for pct in (10, 20):
+        cutoff = counts.quantile(1 - pct / 100, interpolation="higher")
+        rates[f"popular_{pct}"] = 100 * (displayed >= cutoff).mean()
+    return rates
 
 
 def exposure_figure(shares, overlap, path):
@@ -37,6 +67,53 @@ def exposure_figure(shares, overlap, path):
     plt.close(fig)
 
 
+def familiarity_figure(rows, path):
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    means = rows.groupby("exposure").mean(numeric_only=True).loc[list(EXPOSURES)]
+    with plt.rc_context({"font.family": "STIXGeneral", "font.size": 9, "pdf.fonttype": 42,
+                         "axes.labelcolor": "#26323b", "text.color": "#26323b",
+                         "xtick.color": "#48545d", "axes.spines.top": False,
+                         "axes.spines.right": False, "axes.spines.left": False}):
+        fig, axes = plt.subplots(1, 2, figsize=(5.50, 1.66))
+        fig.subplots_adjust(left=.205, right=.976, top=.72, bottom=.29, wspace=.22)
+        panels = [
+            ("(a)  Familiar categories", "familiar", (3, 5), ("Top 3", "Top 5"), "#27688A", 60, 15),
+            ("(b)  Popular videos", "popular", (10, 20), ("Top 10%", "Top 20%"), "#A04A28", 12, 3),
+        ]
+        for ax, (title, key, thresholds, legend_labels, color, xmax, step) in zip(axes, panels):
+            smaller, broader = (means[f"{key}_{t}"].to_numpy() for t in thresholds)
+            ax.set_xlim(0, xmax + (.13 * xmax if key == "familiar" else 0))
+            ax.set_ylim(-.50, 2.50)
+            ax.set_xticks(np.arange(0, xmax + 1, step))
+            ax.set_yticks([2, 1, 0])
+            ax.set_yticklabels(["Uniform", "Preference", "Preference\n+ popularity"] if ax is axes[0] else [])
+            ax.tick_params(axis="y", length=0, pad=7, labelsize=9.3, labelcolor="#273640")
+            ax.tick_params(axis="x", length=2.5, width=.55, pad=3, labelsize=8.5)
+            ax.spines["bottom"].set_color("#a6afb3")
+            ax.spines["bottom"].set_linewidth(.55)
+            ax.grid(axis="x", color="#e3e6e7", linewidth=.55)
+            ax.set_axisbelow(True)
+            for y, lo, hi in zip([2, 1, 0], smaller, broader):
+                ax.plot([lo, hi], [y, y], color=color, lw=1.6, alpha=.72)
+                for x, fill, offset in [(lo, "white", -5), (hi, color, 5)]:
+                    ax.plot(x, y, "o", markerfacecolor=fill, markeredgecolor=color, markeredgewidth=1.15, markersize=5)
+                    ax.annotate(format(x, ".1f" if key == "familiar" else ".2f"), (x, y),
+                                xytext=(offset, 0), textcoords="offset points", va="center",
+                                ha="right" if offset < 0 else "left", fontsize=8.4)
+            ax.text(0, 1.47, title, transform=ax.transAxes, fontsize=11.2, weight="bold", va="top")
+            handles = [Line2D([], [], ls="none", marker="o", ms=5, mec=color, mfc=fill, mew=1.15)
+                       for fill in ["white", color]]
+            ax.legend(handles, legend_labels, ncol=2, frameon=False, loc="lower left",
+                      bbox_to_anchor=(0, 1.075), borderaxespad=0, borderpad=0, handlelength=.85,
+                      columnspacing=1.0, handletextpad=.35, fontsize=8.8)
+        fig.text(.590, .02, "Displays per 100 training exposures", ha="center", fontsize=9.5)
+        with atomic_target(path) as tmp:
+            fig.savefig(tmp)
+        plt.close(fig)
+
+
 def summarize(root, seeds, models):
     out = root / "summary"
     out.mkdir(parents=True, exist_ok=True)
@@ -50,6 +127,14 @@ def summarize(root, seeds, models):
             reference_pools = env["pools"]
         if env["pools"] != reference_pools or seed != env["seed"]:
             raise ValueError("Seeds do not share identical evaluation pools")
+        # Older evaluations did not save the four exposure rates in environment.json.
+        for row in env["rows"]:
+            folder = source / "data/kuairec" / row["exposure"]
+            if "familiar_3" not in row and (folder / "train.csv.gz").is_file():
+                log = LoggedSplits(folder)
+                if log.build_id != env["build_id"]:
+                    raise ValueError(f"Stale training log in {folder}")
+                row.update(exposure_rates(folder, log.read("train")))
         for key in logs:
             logs[key].extend(dict(seed=seed, **entry) for entry in env[key])
         for exposure in EXPOSURES:
@@ -91,6 +176,8 @@ def summarize(root, seeds, models):
         logs[key] = pd.DataFrame(logs[key])
         csv(f"logging_{key}.csv", logs[key])
     exposure_figure(logs["shares"], logs["overlaps"], out / "kuairec_exposure.pdf")
+    if "familiar_3" in logs["rows"] and logs["rows"]["familiar_3"].notna().all():
+        familiarity_figure(logs["rows"], out / "kuairec_familiar_popular.pdf")
     raw = pd.DataFrame(rows)
     csv("policy_per_seed.csv", raw)
     csv("backend_logged_tests.csv", pd.DataFrame(logged))
