@@ -88,11 +88,18 @@ def rank_metrics(top, labels):
 
 
 def evaluate(model, net, pools, vocab, catalog, history, curves):
+    scores = {name: base_scores(model, net, pool, vocab, catalog, history)
+              for name, pool in pools.items()}
+    return evaluate_scores(pools, curves, scores)
+
+
+def evaluate_scores(pools, curves, scores_by_split):
+    """Reuse one set of backend scores across rerankers."""
     rows, paired, chosen = [], {}, {}
     for split in ("validation", "test"):
         pool = pools[split]
         rates, groups = curves[split]
-        scores = base_scores(model, net, pool, vocab, catalog, history)
+        scores = scores_by_split[split]
         # Candidates start in video-ID order. Stable ties after adjustment inherit baseline order.
         order = np.argsort(-scores, axis=1, kind="stable")
         scores, groups, labels = (np.take_along_axis(a, order, axis=1)
