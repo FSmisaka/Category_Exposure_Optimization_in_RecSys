@@ -149,3 +149,48 @@ python -m src.evaluation.kuairec_report --seeds 42 --models deepfm --output-dir 
 | 每轮实验的最优权重、测试得分和完整验证网格 | `policy_per_seed.csv`、`validation_grid.csv` |
 
 原始数据、处理后的日志、模型检查点和运行结果分别存放在本地的 `data/`、`checkpoint/` 或 `results/` 下，由 Git 忽略。
+
+## MDP² Forest 模拟与 KuaiRec 对照
+
+实现采用 Yu 等人的 [MDP² Forest 作者仓库](https://github.com/wheels97/MDPP_Forest/tree/13ee9ff593ed0879ca27848b4b52614321daacbf)。请在本仓库根目录运行。下列命令将作者仓库放在项目外，固定到实验使用的版本。若已有对应快照，直接把 `--source-dir` 指到包含 `CTL/` 和 `Simulation.ipynb` 的目录。适配层会校验源码哈希。
+
+```bash
+python -m pip install -r requirements.txt
+git clone https://github.com/wheels97/MDPP_Forest.git ../MDPP_Forest-main
+git -C ../MDPP_Forest-main checkout --detach 13ee9ff593ed0879ca27848b4b52614321daacbf
+python -m src.evaluation.mdp2_simulation --source-dir ../MDPP_Forest-main --smoke
+```
+
+[模拟协议和完整结果](reports/mdp2_simulation/README.md)提供 50,000 样本的原规模命令。模拟实验不需要 KuaiRec。运行单元测试前可先将环境变量 `MDP2_SOURCE_DIR` 设为作者仓库路径，未设置时将跳过直接调用作者类的对照测试。
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+### 使用本地训练的后端
+
+准备好上文的 KuaiRec 数据。下面的快速示例训练一个后端，再在均匀曝光下跑 NL 和 FC。若已有相应的共同候选池评估输出，可以跳过第一行。
+
+```bash
+python -m src.evaluation.kuairec_report --seeds 42 --models deepfm --output-dir results/quick_check
+python -m src.evaluation.mdp2_report --source-dir ../MDPP_Forest-main --runs results/quick_check --seeds 42 --exposures uniform --models deepfm --output-dir results/mdp2_quick
+python -m src.evaluation.mdp2_report --verify-only --output-dir results/mdp2_quick
+```
+
+完整实验在上文 `python -m src.evaluation.kuairec_report` 完成后运行。使用已有匹配的权重、日志、评估元数据和原始数据时，无需重新训练后端。输出与原后端目录分开。
+
+```bash
+python -m src.evaluation.mdp2_report --source-dir ../MDPP_Forest-main
+python -m src.evaluation.mdp2_report --verify-only
+python reports/kuairec_table5/render.py --runs results/mdp2_report
+```
+
+重复同一条训练命令会校验输入、运行环境和树种子，复用已核验的逐树预测并重做排序。如果更换数据、模型清单或协议，请指定新的 `--output-dir`。校验脚本按清单逐组读取选中视频，检查成员资格、列表长度、唯一性、目标与实际份额偏差，并独立重算原榜和份额策略的指标。缺组时停止汇总。
+
+### 查看参考实验
+
+[KuaiRec Table 5 扩展与敏感性分析](reports/kuairec_table5/README.md)提供组内原始检查点的回放结果、硬配额对照、重训差异与解释边界。只想查看或重画原图时，不需要用户记录、私有权重或外部作者代码。
+
+```bash
+python reports/kuairec_table5/render.py
+```
