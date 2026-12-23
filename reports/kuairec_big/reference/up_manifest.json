@@ -1,0 +1,334 @@
+{
+  "jobs": [
+    {
+      "seed": 42,
+      "exposure": "uniform",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 11.92425274848938,
+      "supported": 0.42688873139617295
+    },
+    {
+      "seed": 42,
+      "exposure": "preference",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 12.97760796546936,
+      "supported": 0.4121048901488306
+    },
+    {
+      "seed": 42,
+      "exposure": "preference-popularity",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 12.910235166549683,
+      "supported": 0.3836286321757619
+    },
+    {
+      "seed": 71,
+      "exposure": "uniform",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 13.035164833068848,
+      "supported": 0.4222253720765415
+    },
+    {
+      "seed": 71,
+      "exposure": "preference",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 13.103095293045044,
+      "supported": 0.412586817859674
+    },
+    {
+      "seed": 71,
+      "exposure": "preference-popularity",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 12.687681436538696,
+      "supported": 0.3833309709425939
+    },
+    {
+      "seed": 103,
+      "exposure": "uniform",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 12.96073055267334,
+      "supported": 0.42578313253012046
+    },
+    {
+      "seed": 103,
+      "exposure": "preference",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 12.358739137649536,
+      "supported": 0.41237420269312547
+    },
+    {
+      "seed": 103,
+      "exposure": "preference-popularity",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 13.120117902755737,
+      "supported": 0.38218284904323174
+    },
+    {
+      "seed": 137,
+      "exposure": "uniform",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 13.026471138000488,
+      "supported": 0.42688873139617295
+    },
+    {
+      "seed": 137,
+      "exposure": "preference",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 12.478511810302734,
+      "supported": 0.41148121899362156
+    },
+    {
+      "seed": 137,
+      "exposure": "preference-popularity",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 13.025624513626099,
+      "supported": 0.38442239546420975
+    },
+    {
+      "seed": 211,
+      "exposure": "uniform",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 13.235198497772217,
+      "supported": 0.42785258681785965
+    },
+    {
+      "seed": 211,
+      "exposure": "preference",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 12.932427644729614,
+      "supported": 0.4110276399716513
+    },
+    {
+      "seed": 211,
+      "exposure": "preference-popularity",
+      "models": [
+        "wide_deep",
+        "dcn",
+        "deepfm",
+        "autoint",
+        "din",
+        "dien",
+        "sasrec",
+        "caser"
+      ],
+      "status": "ok",
+      "seconds": 13.287571907043457,
+      "supported": 0.38386959603118354
+    }
+  ],
+  "team": "9ca8986f74e752149927b01308c7bb02265ca52ab7d3b42a4cfc72858c2601ef",
+  "small": "819edf69258102a65ba09900be82698beab59aa63f720ef98b1f9a8317712eb2",
+  "script": "c1baa0ebcc4e63d6b871a0b31e93ce371f4bdfb10757995e37e11129ba9a69e5",
+  "fit": {
+    "response_neighbors": 30,
+    "propensity_neighbors": 50,
+    "propensity_floor": 0.01,
+    "min_slates": 5
+  },
+  "grid": {
+    "mtef": [
+      0.0,
+      0.002,
+      0.005,
+      0.01,
+      0.025,
+      0.05,
+      0.1,
+      0.2,
+      0.4,
+      1.0
+    ],
+    "ehg": [
+      0.0,
+      0.002,
+      0.005,
+      0.01,
+      0.025,
+      0.05,
+      0.1,
+      0.2,
+      0.4,
+      1.0
+    ]
+  },
+  "versions": [
+    "1.26.4",
+    "2.2.3",
+    "1.13.1",
+    "2.14.0+cu130"
+  ],
+  "groups": {
+    "0": 0,
+    "1": 1,
+    "10": 0,
+    "11": 0,
+    "12": 2,
+    "13": 0,
+    "14": 3,
+    "15": 2,
+    "16": 3,
+    "17": 4,
+    "18": 0,
+    "19": 0,
+    "2": 0,
+    "20": 1,
+    "21": 4,
+    "22": 3,
+    "23": 0,
+    "24": 0,
+    "25": 2,
+    "26": 4,
+    "27": 3,
+    "28": 3,
+    "29": 4,
+    "3": 0,
+    "30": 3,
+    "4": 0,
+    "5": 0,
+    "6": 2,
+    "7": 1,
+    "8": 1,
+    "9": 2
+  },
+  "seconds": 14.764809131622314
+}

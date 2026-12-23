@@ -194,3 +194,7 @@ python reports/kuairec_table5/render.py --runs results/mdp2_report
 ```bash
 python reports/kuairec_table5/render.py
 ```
+
+### KuaiRec Big → Small 静态留出实验
+
+[复跑说明和配对结果](reports/kuairec_big/README.md)覆盖八个后端、三档曝光和五个日志种子。在固定的 Small 候选池上比较原始排序、MTEF、EHG、训练平均份额及 MDP² NL 和 FC。该设置与上面的 Small 时间划分实验分开报告。
