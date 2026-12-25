@@ -5,7 +5,7 @@
 | 文稿 | 入口 |
 | --- | --- |
 | 研究提案 | [Research_Proposal/proposal.tex](proposal_1102/Research_Proposal/proposal.tex) |
-| 课程报告 | [初稿](proposal_1102/Final_Report/final_report.tex) · [第二版](proposal_1102/Final_Report/final_report_v2.tex) |
+| 课程报告 | [第三版（Overleaf 主文档）](proposal_1102/Final_Report/final_report_v3.tex) · [第二版](proposal_1102/Final_Report/final_report_v2.tex) · [初稿](proposal_1102/Final_Report/final_report.tex) |
 | 海报 | [poster/main.tex](proposal_1102/poster/main.tex) · [PDF](proposal_1102/poster/KuaiRec_Poster.pdf) · [模板许可](proposal_1102/poster/LICENSE.md) |
 
 首次导入保留线上原稿及海报导出文件。提案原稿使用了 `\boldsymbol` 和 `\operatorname`，独立编译时需加载 `amsmath`。区分大小写的系统还需让图片引用与文件名 `Preliminary_approach.png` 一致。
