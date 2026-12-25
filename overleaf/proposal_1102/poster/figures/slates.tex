@@ -1,0 +1,25 @@
+% Chronological positions in the first complete training pool, zero-based.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\figurelabel,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (23,5.67);
+  \newcommand{\cellat}[2]{%
+    \pgfmathtruncatemacro{\rindex}{int(#1/10)}
+    \pgfmathtruncatemacro{\cindex}{mod(#1,10)}
+    \fill[#2] (.025+\cindex*.714,3.87-\rindex*.714) rectangle ++(.614,.614);}
+  \foreach \x/\labeltext in {0/Uniform,7.95/Preference,15.9/Pref. + pop.}{
+    \begin{scope}[xshift=\x cm]
+      \node[font=\keyfont,text=black] at (3.55,5.18){\labeltext};
+      \foreach \i in {0,...,49}{\cellat{\i}{softgrid!72}}
+    \end{scope}}
+  \foreach \i in {1,2,6,15,16,25,28,29,31,33}{\cellat{\i}{tsinghua}}
+  \begin{scope}[xshift=7.95cm]
+    \foreach \i in {1,6,15,16,25,28,29,31,33}{\cellat{\i}{tsinghua}}
+    \cellat{48}{bid}
+  \end{scope}
+  \begin{scope}[xshift=15.9cm]
+    \foreach \i in {15,28}{\cellat{\i}{tsinghua}}
+    \foreach \i in {20,23,27,36,38,43,48,49}{\cellat{\i}{bid}}
+  \end{scope}
+  \foreach \x/\c/\lbl in {.05/tsinghua/In uniform list,8/bid/New selection,15.95/softgrid!72/Not shown}{
+    \fill[\c] (\x,.10) rectangle ++(.47,.47);
+    \node[anchor=west] at (\x+.69,.33){\lbl};}
+\end{tikzpicture}

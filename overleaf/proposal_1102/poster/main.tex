@@ -1,0 +1,133 @@
+% !TeX program = xelatex
+% KuaiRec course poster. Compile main.tex with XeLaTeX.
+% methods.tex, results.tex and execution.tex are the three columns.
+% The chart data and all graphics are contained in figures/.
+% Tsinghua University, A1 landscape (unofficial).
+% Adapted from the following original:
+% Unofficial UChicago CS Poster Template
+% v1.1.0 released September 8, 2022
+% https://github.com/k4rtik/uchicago-poster
+% a fork of https://github.com/anishathalye/gemini
+
+\documentclass[final]{beamer}
+
+% ====================
+% Packages
+% ====================
+
+\usepackage[scheme=plain,fontset=fandol]{ctex}
+\usepackage[size=a1,orientation=landscape,scale=1.14]{beamerposter}
+% Compile from the shared project root (poster/main.tex) or inside poster/.
+\IfFileExists{poster/beamerthemegemini.sty}
+  {\def\PosterRoot{poster/}}{\def\PosterRoot{}}
+\usepackage{\PosterRoot beamerthemegemini}
+\usepackage{\PosterRoot beamercolorthemetsinghua}
+\usepackage{graphicx}
+\usepackage{colortbl}
+\usepackage{etoolbox}
+\usepackage{booktabs}
+\usepackage[patch=none]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{bid}{HTML}{007974}
+\definecolor{axisgray}{HTML}{4F4A57}
+\newcommand{\figurelabel}{\Lato\fontsize{16.2}{19}\selectfont}
+\newcommand{\chartfont}{\Lato\fontsize{17}{21}\selectfont}
+\newcommand{\diagram}[1]{\resizebox{\linewidth}{!}{\input{\PosterRoot figures/#1.tex}\unskip}}
+\usepackage{anyfontsize}
+
+\pdfstringdefDisableCommands{%
+\def\translate#1{#1}%
+}
+
+% ====================
+% Lengths
+% ====================
+
+% If you have N columns, choose \sepwidth and \colwidth such that
+% (N+1)*\sepwidth + N*\colwidth = \paperwidth
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\setlength{\sepwidth}{0.020\paperwidth}
+\setlength{\colwidth}{0.272\paperwidth}
+
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+% ====================
+% Title
+% ====================
+
+\newcommand{\projecttitle}{Causal Methods for Category Exposure Optimization in Recommender Systems}
+\title{\texorpdfstring{\resizebox{474mm}{!}{\projecttitle}}{\projecttitle}}
+\setbeamerfont{headline subtitle}{size*={29}{33}}
+\subtitle{When does reranking improve the top ten on KuaiRec?}
+\author{Hanchen Xu \and Yiyao Wang \and Yichi Zhang}
+\institute{School of Economics and Management, Tsinghua University}
+
+\footercontent{%
+  \makebox[0pt][l]{\textbf{Course Project}\enspace\textbar\enspace Data Analytics: Inference and Decision-Making}\hfill
+  Category Exposure Optimization\hfill
+  \makebox[0pt][r]{29 December 2026}}
+
+% Match the seal and bilingual name, including the English descenders.
+\newfontfamily\THUroman{texgyretermes-regular.otf}
+\newlength{\THUmarkheight}
+\setlength{\THUmarkheight}{44mm}
+\newcommand{\THUname}{%
+  \vbox{\offinterlineskip
+    \hbox{\includegraphics[width=103mm]{\PosterRoot logos/tsinghua-name-white.pdf}}%
+    \vskip2.4mm
+    \hbox{\THUroman\resizebox{103mm}{!}{Tsinghua University}}%
+    \kern0pt}}
+% Preserve the original header footprint so the title and authors stay put.
+\logoleft{%
+  \vbox to 46mm{\vss
+    \hbox to 154mm{%
+      \includegraphics[trim=0 0 0 1bp,height=\THUmarkheight]{\PosterRoot logos/tsinghua-white.pdf}%
+      \hskip5mm
+      \resizebox*{!}{\THUmarkheight}{\THUname}\hfil}%
+    \vss}}
+
+% ====================
+% Poster panels
+% ====================
+\setlength{\abovecaptionskip}{1mm}
+\setlength{\belowcaptionskip}{0mm}
+\newcommand{\posterbold}[1]{{\Lato\bfseries #1}}
+\newcommand{\smallnote}[1]{\par{\Lato\fontsize{16.2}{19.8}\selectfont\color{axisgray}#1\par}}
+\newcommand{\chart}[1]{\par\noindent\diagram{#1}\par}
+
+\newcommand{\tablesize}{\Lato\fontsize{18}{22}\selectfont\renewcommand{\arraystretch}{1.23}\setlength{\tabcolsep}{1.8mm}}
+\newcommand{\study}[1]{\colorbox{tsinghua}{\color{white}\strut\,#1\,}\enspace}
+\newcommand{\tickfont}{\Lato\fontsize{15.6}{18.2}\selectfont}
+\newcommand{\keyfont}{\Lato\bfseries\fontsize{19}{23}\selectfont}
+\newcommand{\largekey}{\Lato\bfseries\fontsize{26}{29}\selectfont}
+% Preserve typographic minus signs in signed, tabular Lato data labels.
+\newcommand{\signedvalue}[1]{\printsign#1\relax}
+\def\printsign#1#2\relax{\ifx#1-−\else#1\fi#2}
+\definecolor{lavenderwash}{HTML}{F0EDF3}
+\definecolor{mist}{HTML}{EDF5F4}
+\definecolor{softgrid}{HTML}{DAD7DF}
+\definecolor{stone}{HTML}{65606F}
+\input{\PosterRoot figures/data.tex}
+\begin{document}
+\begin{frame}[t]
+\begin{columns}[t]
+\separatorcolumn
+\begin{column}{\colwidth}
+  \input{\PosterRoot methods.tex}
+\end{column}
+\separatorcolumn
+\begin{column}{0.336\paperwidth}
+  \input{\PosterRoot results.tex}
+\end{column}
+\separatorcolumn
+\begin{column}{0.312\paperwidth}
+  \addtobeamertemplate{block begin}{}{\setlength{\parskip}{.7ex}}
+  \addtobeamertemplate{block end}{}{\vspace*{-.35ex}}
+  \input{\PosterRoot execution.tex}
+\end{column}
+\separatorcolumn
+\end{columns}
+\end{frame}
+\end{document}

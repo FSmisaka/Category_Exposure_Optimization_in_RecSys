@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\chartfont,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (28.3,8.65);
+  \node[anchor=west,font=\chartfont\bfseries] at (0,8.19){Illustrative top ten};
+  \node[font=\chartfont\bfseries] at (16.65,8.19){Group hit rate};
+  \node[font=\chartfont\bfseries] at (24.11,8.19){Expected group hits};
+  \draw[softgrid,line width=1pt](0,7.67)--(28.3,7.67);
+  \foreach \k/\y/\rate/\hits in {2/6.91/0.60/1.20,3/5.36/0.50/1.50}{
+    \node[anchor=west,font=\keyfont] at (0,\y){$k=\k$};
+    \foreach \j in {1,...,10}{
+      \ifnum\j>\k \def\ink{softgrid!80}\else\def\ink{stone}\fi
+      \fill[\ink] (1.49+\j*1.024,\y-.45) rectangle ++(.895,.90);}
+    \node[font=\keyfont] at (16.65,\y){\rate};
+    \node[font=\keyfont] at (24.11,\y){\k{} $\times$ \rate{} = \hits};}
+  \foreach \x/\ink/\titletext/\form/\change in {
+    0/tsinghua/UpliftRec-MTEF/{p(k+1)-p(k)}/{−0.10},
+    14.36/bid/Expected Hit Gain/{(k+1)p(k+1)-k\,p(k)}/{+0.30}}{
+    \fill[\ink!6] (\x,.07) rectangle ++(13.94,4.14);
+    \fill[\ink] (\x,4.07) rectangle ++(13.94,.14);
+    \node[font=\keyfont,text=\ink] at (\x+6.97,3.32){\titletext};
+    \node[font=\keyfont\boldmath,text=black] at (\x+6.97,2.12){$b = \form$};
+    \node[font=\largekey,text=\ink] at (\x+6.97,.82){\change};}
+\end{tikzpicture}

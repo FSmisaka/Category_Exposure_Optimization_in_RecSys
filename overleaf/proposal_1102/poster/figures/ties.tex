@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\figurelabel,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (26.20,5.87);
+  \foreach \x/\ink/\method/\orig/\ran in {0/tsinghua/MTEF/\mteforiginal/\mtefrandomized,13.35/bid/EHG/\ehgoriginal/\ehgrandomized}{
+    \fill[\ink!6] (\x,.10) rectangle ++(12.85,5.59);
+    \fill[\ink] (\x,5.54) rectangle ++(12.85,.15);
+    \node[font=\keyfont,text=\ink] at (\x+6.425,4.84){\method};
+    \draw[\ink!30] (\x+.38,4.16)--++(12.09,0);
+    \draw[\ink!30] (\x+6.425,1.20)--++(0,2.7);
+    \node[font=\chartfont] at (\x+3.21,3.53){Video ID};
+    \node[font=\chartfont] at (\x+9.64,3.53){Random};
+    \node[font=\largekey,text=\ink] at (\x+3.21,2.15){\orig};
+    \node[font=\largekey,text=\ink] at (\x+9.64,2.15){\ran};
+    \node at (\x+6.425,.75){Mean NDCG@10 gain $\times$ 1,000};}
+\end{tikzpicture}

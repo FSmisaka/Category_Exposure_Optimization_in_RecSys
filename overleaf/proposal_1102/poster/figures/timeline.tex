@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\figurelabel,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (23,3.28);
+  \node[anchor=west,font=\chartfont\bfseries] at (0,2.84){History};
+  \node[anchor=west,font=\chartfont\bfseries] at (5.94,2.84){Within the remaining 75\%};
+  \draw[-{Stealth[length=3.5mm]},line width=1.05pt,axisgray] (13.35,2.84)--(22.96,2.84);
+  \foreach \a/\b/\c/\txt in {0/5.63/stone/25\%,5.77/17.70/tsinghua/70\%,17.84/20.35/thuline/15\%,20.49/23/bid/15\%}{
+    \fill[\c] (\a,1.03) rectangle (\b,2.28);
+    \node[font=\keyfont,text=white] at ({(\a+\b)/2},1.66){\txt};}
+  \node at (2.82,.45){Profiles};
+  \node at (11.735,.45){Training};
+  \node at (19.095,.45){Validation};
+  \node at (21.745,.45){Test};
+\end{tikzpicture}

@@ -1,0 +1,627 @@
+\documentclass{article}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs,graphicx,float,microtype,xcolor,hyperref,url}
+\graphicspath{{figures/}}
+\newcommand{\mdp}{MDP$^2$}
+\hypersetup{hidelinks}
+\definecolor{appendixblue}{HTML}{245D80}
+\newcommand{\appendixlink}[2]{\hyperref[#1]{\textcolor{appendixblue}{#2}}}
+\makeatletter
+\renewcommand{\@notice}{}
+\makeatother
+
+% Final target: 8 pages including figures and tables, excluding references and appendix.
+% All TODO comments identify material to complete before submission.
+% KuaiRec logging and ranking settings follow the report experiment configuration.
+\title{Causal Methods for Category Exposure Optimization in Recommender Systems}
+\author{%
+  Hanchen Xu \\ Student ID: 2026211226 \\ \And
+  Yiyao Wang \\ Student ID: 2026211232 \\ \And
+  Yichi Zhang \\ Student ID: 2026211239 \\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Recommendation platforms determine both which items users see and which feedback becomes available for training future models. This makes it difficult to infer how changes in category exposure would affect user engagement from historical recommendation logs. We study category exposure optimization as a constrained policy-learning problem and construct a semi-synthetic evaluation environment using KuaiRec and two versions of KuaiRand. The environment controls exposure assignment through historical user preferences and item and category popularity while retaining recorded user--item feedback. Three exposure mechanisms share candidate pools and chronological data partitions, allowing us to examine how logging conditions affect recommendation methods. We implement eight predictive baselines spanning feature interaction and sequential modeling, and establish a common protocol for training and evaluating them. On KuaiRec, we compare each baseline's original ranking with UpliftRec-MTEF and our Expected Hit Gain (EHG) variant. EHG produces modest average ranking gains, concentrated in a subset of the baseline models. A supplementary local rerun evaluates MDP$^2$ Forest: score guidance gives modest gains over matching backends, but does not establish a clear overall advantage over EHG.
+\end{abstract}
+
+\section{Introduction}
+% Target: 400--500 words, including final contributions.
+Short-video platforms select a small number of items from a large catalog for each user. The category composition of these recommendations affects the content users encounter. A platform may devote more exposure to categories that match a user's past behavior, favor popular content, or reserve slots for categories the user has rarely explored. Each choice changes the distribution of feedback available to subsequent recommendation models.
+
+Conventional recommendation models estimate the probability of a positive response from logged user--item interactions and rank items by their predicted scores. Historical logs reflect earlier exposure policies, so the observed feedback depends on which items were displayed. A model can predict responses accurately on these logs without providing a reliable estimate of the effect of changing category exposure \citep{xu2023causal}. This distinction matters when the platform must allocate a fixed number of recommendation slots across categories. Increasing the share of one category necessarily reduces the share available to others.
+
+We ask how the logging policy affects the value of reranking. When training exposure favors a user's familiar categories and then also favors popular content, how much does adjusting category shares improve on the same scoring model's top ten? Does that gain depend on the scoring model? Our broader project also considers where to apply category exposure targets along the recommendation pipeline. The comparison reported here applies them at the reranking stage.
+
+We construct three exposure mechanisms using observed feedback from KuaiRec and KuaiRand. In the KuaiRec experiment, we train eight scoring models under each mechanism. For each fitted model, we hold its candidate pool and item scores fixed and compare its original ranking with UpliftRec-MTEF and our Expected Hit Gain variant. This paired comparison measures how much reranking adds under each training condition.
+
+\section{Related Work}
+% Target: 300--400 words. Expand the causal-method comparison after implementation.
+\subsection{Conventional Recommender Systems}
+Feature interaction models learn relationships among categorical fields. Wide \& Deep combines sparse feature crosses with a neural network \citep{cheng2016wide}; DCN constructs explicit higher-order crosses \citep{wang2017dcn}; DeepFM shares embeddings across factorization-machine and deep components \citep{guo2017deepfm}; AutoInt learns field interactions through self-attention \citep{song2019autoint}. Sequential models exploit additional information in past behavior. DIN and DIEN represent interests with target-aware attention and recurrent interest evolution, respectively \citep{zhou2018din,zhou2019dien}. SASRec models sequential dependencies with masked self-attention, while Caser extracts patterns using convolutions \citep{kang2018sasrec,tang2018caser}. These architectures provide a range of inductive biases for studying sensitivity to exposure-dependent training data.
+
+\subsection{Exposure Bias and Causal Recommendation}
+Exposure bias arises because the feedback in a recommendation log is observed under a particular selection mechanism. Causal approaches seek to account for the relation between exposure assignment and user response \citep{xu2023causal}. KuaiRec provides a densely observed user--video matrix, and KuaiRand contains feedback collected from randomly exposed videos \citep{gao2022kuairec,gao2022kuairand}. Both datasets support offline experiments that vary exposure selection while reusing observed feedback.
+
+\subsection{Causal Policy Learning}
+MDP$^2$ Forest formulates category exposure allocation as a constrained policy optimization problem with multidimensional treatments \citep{yu2022mdp2}. UpliftRec estimates the effect of category exposure on user feedback and optimizes the category composition of recommendation lists \citep{chen2024upliftrec}. OCMD addresses optimization over continuous, multidimensional decisions using observational data \citep{bertsimas2018ocmd}. Kernel-based policy evaluation for continuous treatments offers a further methodological reference \citep{kallus2018continuous}.
+% TODO: Compare the exact identification assumptions, estimators and optimization objectives
+% of the causal methods selected for the final experiments. Do not imply they are implemented yet.
+
+\section{Problem Formulation}
+% Target: 300--400 words, excluding equations.
+\subsection{Treatment and Outcome}
+Let $X$ denote the pre-decision context, including the user and historical information, and let $\mathcal A$ be the available candidate pool. Each item $i$ belongs to one category $c(i)\in\{1,\ldots,C\}$. The platform chooses an ordered slate $S=(i_1,\ldots,i_N)$ of distinct items from $\mathcal A$. The treatment is the vector of realized category exposure shares,
+\begin{equation}
+ T_c(S)=\frac{1}{N}\sum_{j=1}^{N}\mathbb{1}\{c(i_j)=c\},\qquad
+ \mathbf T(S)\in\Delta^{C-1}.
+\end{equation}
+With a slate of finite length, the feasible treatment set is discrete and depends on candidate availability:
+\begin{equation}
+ \mathcal T_N(\mathcal A)=\left\{\frac{\mathbf n}{N}: n_c\in\mathbb Z_{\ge0},\;
+ \sum_c n_c=N,\; n_c\le a_c(\mathcal A)\right\},
+\end{equation}
+where $a_c(\mathcal A)$ counts candidates from category $c$. The outcome is average binary feedback across the slate. Under the replay approximation used in our environment,
+\begin{equation}
+ Y^{\mathrm{rep}}(S)=\frac{1}{N}\sum_{i\in S}r(X,i),\qquad r(X,i)\in\{0,1\}.
+\end{equation}
+For KuaiRand, this measures the fraction of clicked items; for KuaiRec, it measures the fraction of items satisfying the watch-ratio threshold.
+
+\subsection{Policy Value and Optimization Objective}
+Category shares alone do not specify the slate. We therefore define an item-selection rule $\rho(S\mid X,\mathcal A,\mathbf t)$ supported on slates satisfying $\mathbf T(S)=\mathbf t$. For a fixed rule $\rho$, let $Y^{\rho}(\mathbf t)$ be the potential slate outcome under treatment $\mathbf t$, and define $\mu^{\rho}(x,\mathcal A,\mathbf t)=\mathbb E[Y^{\rho}(\mathbf t)\mid X=x,\mathcal A]$, averaging over item and order randomization. The platform seeks an exposure policy $\pi$ that maximizes
+\begin{equation}
+ V^{\rho}(\pi)=\mathbb E_{X,\mathcal A}\left[
+ \mathbb E_{\mathbf t\sim\pi(\cdot\mid X,\mathcal A)}[\mu^{\rho}(X,\mathcal A,\mathbf t)]\right],
+ \qquad \operatorname{supp}(\pi(\cdot\mid X,\mathcal A))\subseteq\mathcal T_N(\mathcal A).
+\end{equation}
+At fixed slate length, maximizing this value is equivalent to maximizing the expected number of positive items displayed. To isolate the effect of category allocation, the item-selection rule $\rho$ must be held fixed. Our empirical comparison evaluates the complete rankings. Recall@10 measures the fraction of relevant candidates retrieved, and NDCG@10 gives more credit when they rank near the top. Reordering the same ten videos can therefore change NDCG@10 while leaving the slate outcome and recall unchanged.
+
+\subsection{Identification Assumptions}
+Identification from observational slates requires consistency for the specified intervention, conditional exchangeability given the relevant pre-treatment context, and positive logging probability for treatments selected by the target policy. The constructed logging mechanism is randomized conditional on its inputs and candidate pool; however, the pool itself consists of previously observed user--item events. A continuous distribution over latent shares does not guarantee support for every feasible realized quota after rounding. Moreover, the replay environment holds recorded item feedback fixed across slates. This excludes position effects, substitution between displayed items and changes in user interest caused by exposure. Policy values computed under replay consequently describe this constructed environment, not an identified online treatment effect without additional assumptions.
+
+\section{Methodology}
+% Target: 850--1100 words in the final version; move excess implementation detail to Appendix A.
+\subsection{Semi-synthetic Exposure Environment}
+\subsubsection{Data Sources and Preprocessing}
+We use the KuaiRec small matrix and the 1K and 27K releases of KuaiRand. KuaiRec provides watch ratios and timestamps; KuaiRand provides click labels and additional behavioral signals. We use the first valid numeric category tag for each video, assigning items without a valid tag to a separate unknown category. This gives each candidate exactly one category.
+
+For KuaiRec, the earliest approximately 25\% of events with finite timestamps define the historical period. Subsequent records with finite watch ratios form the replay source, with reward $r=\mathbb{1}\{\text{watch ratio}\geq1\}$ by default. For KuaiRand, the standard logs from April 8--21 supply historical events and the random logs from April 22--May 8 supply replay feedback. We retain randomized exposures with binary click labels and use the click indicator as reward. The catalog comprises the videos in the small matrix for KuaiRec and the eligible randomized feedback for KuaiRand. Historical counts are restricted to users present in the replay data and videos in the corresponding catalog. Repeated user--video pairs in the replay source are reduced to their earliest eligible record before list construction.
+
+\subsubsection{Historical Preference and Popularity}
+Let $M_{ui}$ count historical events for user $u$ and item $i$. These counts include historical exposures regardless of whether the recorded response was positive. Write $m_{uc}=\sum_{i:c(i)=c}M_{ui}$. We define the user's historical category profile and the two popularity measures as
+\begin{align}
+ h_{uc}&=\frac{m_{uc}}{\sum_{d=1}^{C}m_{ud}},\qquad
+ g_c=\log\left(1+\sum_u m_{uc}\right),\\
+ q_i&=\log\left(1+\sum_u M_{ui}\right).
+\end{align}
+For users without retained historical events, we set $h_{uc}=1/C$. The profile measures historical exposure composition, a proxy for user preference that also reflects the earlier platform policy. All three quantities are held fixed during exposure generation.
+
+\subsubsection{Category Exposure Assignment}
+Within each chronological window, we divide each user's consecutive replay records into pools shared by the three logging policies. Each eligible KuaiRec pool contains more than ten and at most 50 candidates, from which the logger selects a ten-video slate.
+
+The category allocation is governed by two nonnegative coefficients, $\lambda_h$ and $\lambda_g$. For user $u$, define the nominal mean shares
+\begin{equation}
+ p_{uc}=\frac{\exp(\lambda_h h_{uc}+\lambda_g g_c)}{
+ \sum_{d=1}^{C}\exp(\lambda_h h_{ud}+\lambda_g g_d)}.
+ \label{eq:category}
+\end{equation}
+For each slate, we draw a latent share vector
+\begin{equation}
+ \widetilde{\mathbf T}\mid u\sim\operatorname{Dirichlet}(\kappa\mathbf p_u),
+ \qquad \mathbb E[\widetilde T_c\mid u]=p_{uc},\quad
+ \operatorname{Var}(\widetilde T_c\mid u)=\frac{p_{uc}(1-p_{uc})}{\kappa+1}.
+\end{equation}
+The implementation uses independent Gamma draws with shape $\kappa p_{uc}$ and normalizes their weights during allocation. The concentration $\kappa$ controls variation around the nominal mean. We convert the draw into integer quotas using a capacity-constrained largest-remainder procedure. At each step, weights are renormalized over categories with remaining candidates. Categories whose ideal allocation exceeds or reaches their remaining capacity are filled first, and unallocated slots are redistributed. Once no capacity constraint binds, floor allocations are assigned and remaining slots go to the largest fractional remainders, with random tie breaking. The realized treatment $T_c=n_c/N$ can differ from both $\widetilde T_c$ and $p_{uc}$.
+
+\subsubsection{Item Sampling and Feedback Replay}
+Within category $c$, we sample $n_c$ distinct items using popularity-weighted sampling without replacement. At a given draw, if $\mathcal A_c'$ is the set of remaining candidates in that category, the selection probability is
+\begin{equation}
+ \Pr(i\mid c,\mathcal A_c')=
+ \frac{\exp(\lambda_q q_i)}{\sum_{j\in\mathcal A_c'}\exp(\lambda_q q_j)},\qquad i\in\mathcal A_c'.
+\end{equation}
+Here $\lambda_q$ controls within-category popularity bias. The code implements this distribution by adding independent standard Gumbel noise to $\lambda_q q_i$ and retaining the $n_c$ largest perturbed scores. It then shuffles the selected items to determine slate positions. Each selected item retains its recorded reward and timestamp; no new feedback label is simulated. The slate timestamp is the last event time in its original candidate pool, regardless of which items are selected. This aligns decision times across exposure settings.
+
+\subsubsection{Exposure Settings}
+Table~\ref{tab:exposure} gives the three sets of weights. Uniform logging assigns the same nominal share to each category before adjusting for the candidates available in the pool, then samples videos within each category with equal weights. Preference logging increases the nominal share of categories the user saw more often in the historical window. The third policy keeps the same preference coefficient and also favors historically popular categories and videos.
+
+\begin{table}[H]
+ \centering
+ \caption{Exposure assignment settings. The coefficients govern nominal category shares and within-category sampling.}\label{tab:exposure}
+ \begin{tabular}{lccc}
+ \toprule
+ Logging mechanism & $\lambda_h$ & $\lambda_g$ & $\lambda_q$ \\
+ \midrule
+ Uniform & 0 & 0 & 0 \\
+ Preference & 4 & 0 & 0 \\
+ Preference + popularity & 4 & 0.5 & 0.5 \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+All three policies use $\kappa=50$ in KuaiRec. Within a logging seed, the random generator for each slate is initialized from the same seed and slate identifier across policies.
+
+\subsection{Conventional Recommendation Methods}
+We implement eight item-scoring baselines (Table~\ref{tab:models}). The feature interaction models use the user, item and category IDs. DIN and DIEN additionally use a sequence of previous positive-feedback items. SASRec and Caser encode the sequence and score each candidate through an item-embedding prediction head; they do not directly use the user and category ID fields. These two models are adapted to binary feedback prediction on displayed candidates instead of their original next-item training objective.
+
+\begin{table}[H]
+ \centering
+ \caption{Predictive baselines and their main modeling mechanisms.}\label{tab:models}
+ \small
+ \begin{tabular}{lll}
+ \toprule
+ Family & Model & Main mechanism \\
+ \midrule
+ Feature interaction & Wide \& Deep & Hashed user--category cross and MLP \\
+ & DCN & Explicit cross layers and MLP \\
+ & DeepFM & Pairwise factorization and MLP \\
+ & AutoInt & Multi-head field self-attention \\
+ \midrule
+ Sequential & DIN & Target-aware history pooling \\
+ & DIEN & GRU, attention-modulated GRU and auxiliary loss \\
+ & SASRec & Masked self-attention over past items \\
+ & Caser & Horizontal and vertical sequence convolutions \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+All models output an item-level logit $s_\theta(X,i)$. Their primary loss is binary cross-entropy,
+\begin{equation}
+ \mathcal L_{\mathrm{BCE}}=-\frac{1}{M}\sum_{m=1}^M
+ \big[r_m\log\sigma(s_m)+(1-r_m)\log(1-\sigma(s_m))\big],
+\end{equation}
+where $M$ counts displayed training items and $\sigma$ is the sigmoid function. DIEN adds an auxiliary next-behavior loss (weight 0.1), pairing a positive item with a zero-reward item from the same historical slate when available. The backend ranks by predicted probability $\hat p_{ui}=\sigma(s_\theta(X_u,i))$ for user context $X_u$.
+
+\subsection{Causal Policy Optimization Methods}
+KuaiRec logging allocates slots across 30 original categories. For response estimation, we cluster them into five groups by their historical exposure patterns across users. Following UpliftRec \citep{chen2024upliftrec}, we find neighbors using the original 30-dimensional user profiles. For each neighbor's training slate with $k>0$ slots in group $g$, we compute the fraction of those $k$ videos with positive feedback. The response $p_{u,g}(k)$ is the weighted mean of these fractions, with each slate weighted by the inverse estimated probability of that slot count for its user.
+
+Let $k$ now denote the number of slots group $g$ occupies in the backend's initial top ten and write $p(k)=p_{u,g}(k)$. UpliftRec-MTEF scores an additional slot by the change in the group's positive-feedback rate. Our Expected Hit Gain (EHG) scores it by the change in the group's expected hit count.
+\[
+ b^{\mathrm{MTEF}}_{u,g}=p(k+1)-p(k),\qquad
+ b^{\mathrm{EHG}}_{u,g}=(k+1)p(k+1)-k\,p(k).
+\]
+
+EHG measures the gain within group $g$. The net change for the whole slate also depends on which video gives up its slot. \appendixlink{app:kuairec-ranking}{Appendix~\ref*{app:kuairec-ranking}} specifies the zero-slot reference and the rules for sparsely observed allocations.
+
+\paragraph{MDP$^2$ Forest.}
+MDP$^2$ Forest models category allocation as a constrained multidimensional decision \citep{yu2022mdp2}. In a supplementary KuaiRec rerun, we use the author-source NL and FC variants to predict a five-group exposure vector. Inputs are the user's historical group shares and event count; treatments are training-slate group shares and outcomes are mean binary feedback. The estimator uses the same historical groups and training slates as the other rerankers. Appendix~\ref{app:mdp-extension} records its configuration, support diagnostic and parameter adaptation.
+
+\subsection{Integration into the Recommendation Pipeline}
+We compute each group bonus once from the initial top ten. For video $i$ in group $g(i)$, the adjusted score is $s'_{ui}=\hat p_{ui}+\alpha b_{u,g(i)}$. Selecting the ten highest adjusted scores from the full pool preserves the original order within each group.
+
+For MDP$^2$ score guidance, the group bonus is the predicted target share minus its share in the backend's original top ten. We select the adjustment weight on validation NDCG@10 using the same grid as MTEF/EHG. A separate direct-quota adapter allocates integer slots to groups before selecting their highest-scoring items. These are project-specific adapters around the forest output (Appendix~\ref{app:mdp-extension}).
+
+\section{Experiments}
+% Target: 700--1000 words plus tables and figures.
+\subsection{Experimental Setup}
+We used the earliest quarter of timestamped events in the KuaiRec small matrix to estimate user category profiles and popularity. From the remaining events, we kept the first eligible record for each user--video pair and split the records chronologically into training, validation and test windows (70/15/15). Within the training window, each logging policy selected ten videos from the same user-specific pools of up to 50, allocating slots across 30 categories. Each policy produced 47,897 training slates per logging seed. A displayed video was labeled positive if its recorded watch ratio was at least one.
+
+For each of the three logging policies and five logging seeds, we trained eight backends on the displayed training videos, fixing the training seed at 42. We selected each backend's checkpoint by the lowest LogLoss on displayed validation videos. MTEF and EHG used group responses estimated from the same training slates. With the backend frozen, each reranker independently chose from the same ten weights by maximizing mean NDCG@10 on one candidate pool per validation user. Ties went to the smaller weight.
+
+In the test window, each of the 1,411 users contributed one pool of labeled videos (protocol limit 1,000, observed range 241--573, median 353). These pools were shared across policies, seeds and backends. For each fitted backend, we compared its original top ten with the ten videos selected from the full pool by MTEF and EHG using the same backend scores and their validation-selected weights. We computed Recall@10 and NDCG@10 per user and averaged across users. Reported gains are paired differences from the corresponding backend, averaged equally over logging seeds and backends.
+
+\subsection{Validation of Exposure Environments}
+Preference weighting shifted exposure toward familiar categories (Figure~\ref{fig:kuairec-exposure}). Per 100 displays, exposure to a user's top five categories rose from 32.5 under uniform logging to 41.1, while exposure to the most popular fifth of videos barely changed (4.45 to 4.46). Adding popularity weights raised both counts, to 59.0 and 9.03, respectively.
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth]{kuairec_familiar_popular.pdf}
+ \caption{Displays per 100 training exposures, averaged over five seeds. (a) We rank the 30 original categories separately for each user by historical exposure count. Categories tied at a cutoff share the remaining ranks equally. (b) Videos are ranked by historical exposure counts across users, including all ties at each cutoff. The two panels use different horizontal scales.}
+ \label{fig:kuairec-exposure}
+\end{figure}
+
+From the same candidate pool, preference and uniform logging selected an average of 7.47 videos in common out of ten. The preference-plus-popularity slate shared only 3.59 videos with the preference slate and 3.31 with the uniform slate. \appendixlink{app:category-shares}{Appendix~\ref*{app:category-shares} (Figure~\ref*{fig:kuairec-category-shares})} shows the distribution across all 30 categories.
+
+\subsection{Policy Performance under Exposure Selection Bias}
+Both rerankers improved mean Recall@10 and NDCG@10 under all three logging policies (Table~\ref{tab:kuairec-user-replay}). EHG achieved the higher mean scores in each setting. Its NDCG@10 gain was smallest under preference-plus-popularity logging (+0.00115), where the baseline also ranked lowest.
+
+\begin{table}[H]
+\centering
+\caption{Mean KuaiRec test scores across eight backends and five logging seeds. Base denotes the original backend ranking.}
+\label{tab:kuairec-user-replay}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{Recall@10} & \multicolumn{3}{c}{NDCG@10}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Training exposure & Base & MTEF & EHG & Base & MTEF & EHG\\
+\midrule
+Uniform & 0.06317 & 0.06321 & 0.06330 & 0.71198 & 0.71217 & 0.71335 \\
+Preference & 0.06321 & 0.06328 & 0.06339 & 0.71388 & 0.71438 & 0.71515 \\
+Pref. + pop. & 0.06250 & 0.06259 & 0.06266 & 0.70940 & 0.70993 & 0.71055 \\
+\midrule
+Mean & 0.06296 & 0.06303 & 0.06312 & 0.71175 & 0.71216 & 0.71302 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The EHG gain was concentrated in SASRec and Caser, the two lowest-scoring backends. Averaged over logging policies, their NDCG@10 gains were 0.00502 and 0.00519, respectively. For the other six backends, the mean changes were close to zero on both metrics, and both paired bootstrap intervals included zero. See \appendixlink{app:backend-results}{Appendix~\ref*{app:backend-results} (Table~\ref*{tab:kuairec-backends})} for backend results and \appendixlink{app:kuairec-ranking}{Appendix~\ref*{app:kuairec-ranking}} for the evaluation protocol.
+
+\subsection{Supplementary MDP$^2$ Reranking Comparison}
+The results in Tables~\ref{tab:kuairec-user-replay} and~\ref{tab:kuairec-backends}, and the original exposure figures, retain the original experiment's values. The additional MDP$^2$ experiment uses a separate local rerun of the uploaded code. It follows the specified protocol but does not reproduce Table~\ref{tab:kuairec-backends} cell by cell; runtime differences and the numerical audit are reported in Appendix~\ref{app:mdp-reproduction}. All comparisons in this additional experiment use its own matching backend checkpoints, scores and candidate pools.
+
+In this rerun, NL score guidance raises mean NDCG@10 from 0.711962 to 0.713372, a gain of 0.001410 with paired 95\% interval [0.001090, 0.001735]. Its advantage over rerun EHG is only 0.000199, with interval [$-0.000090$, $0.000501$]. Thus it improves on the matching backend without establishing a clear overall advantage over EHG. Most NL improvement is concentrated in SASRec and Caser. Direct quotas reduce ranking quality. Tables~\ref{tab:mdp-overall}--\ref{tab:mdp-ndcg} provide the controls, paired intervals and detailed backend results.
+
+\subsection{Compatibility across Recommendation Stages}
+% TODO: Evaluate each implemented causal method at one pipeline stage at a time.
+% Report achieved exposure targets and final replay value relative to the same baseline.
+
+\subsection{Controlled Experiments and Sensitivity Analysis}
+% TODO: Separate category popularity from item popularity (lambda_g-only, lambda_q-only).
+% Vary lambda_h, kappa, slate size or sample size individually, as needed.
+% Assess overlap, estimation error or policy regret when ground truth is available.
+% Compare models with matched input information where possible.
+
+\section{Discussion}
+% Target: 250--350 words after completing experiments.
+\subsection{Method Selection across Exposure Environments}
+% TODO: Explain which methods work under which conditions, why, and practical trade-offs.
+% Separate evidence from hypotheses; avoid drawing conclusions from metric rankings alone.
+
+\subsection{Limitations}
+The replay design uses real recorded responses but assumes that these responses remain unchanged when items are assembled into a new slate. It cannot capture position effects, interactions between items or the long-term consequences of exposure. The historical category profile also measures past interactions rather than an independently identified preference. Candidate pools are conditioned on observed events, and items with unavailable feedback are excluded. Consequently, the constructed environment has a narrower action space than a live recommendation platform. The logging policies also select different videos for backend checkpoint validation. The KuaiRec ranking comparison holds evaluation candidates fixed by scoring the same per-user pools across policies.
+The supplementary MDP$^2$ experiment uses discrete five-group shares, a support-adjusted small forest and fixed neural and forest training seeds. Its user-bootstrap intervals condition on fitted models and logs. Its incomplete numerical reproduction of the original baseline table further limits cross-run comparisons; MDP results are interpreted only against the matching local rerun.
+
+\section{Conclusion}
+Category exposure optimization can improve ranking quality in this KuaiRec replay, but gains depend on the backend and how a policy is applied. The original MTEF/EHG comparison shows modest gains concentrated in weaker backends. A supplementary local rerun finds that MDP$^2$ score guidance also improves on matching backends, without clear evidence of an overall advantage over EHG; direct quotas reduce ranking quality. These results support validation-based reranking comparisons, while preserving the distinction between original and rerun results. Exact numerical reproduction of the original table, other pipeline stages and online effects remain unresolved.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem[Bertsimas and McCord(2018)]{bertsimas2018ocmd}
+Bertsimas, D. and McCord, C. Optimization over continuous and multi-dimensional decisions with observational data. In \textit{NeurIPS}, 2018.
+\bibitem[Chen et~al.(2024)]{chen2024upliftrec}
+Chen, J., Wang, W., Gao, C., Wu, P., Wei, J., and Hua, Q. Treatment effect estimation for user interest exploration on recommender systems. In \textit{SIGIR}, pp. 1861--1871, 2024.
+\bibitem[Cheng et~al.(2016)]{cheng2016wide}
+Cheng, H.-T. et al. Wide \& deep learning for recommender systems. In \textit{DLRS}, 2016.
+\bibitem[Gao et~al.(2022a)]{gao2022kuairec}
+Gao, C., Li, S., Lei, W., Chen, J., Li, B., Jiang, P., He, X., Mao, J., and Chua, T.-S. KuaiRec: A fully-observed dataset and insights for evaluating recommender systems. In \textit{CIKM}, pp. 540--550, 2022.
+\bibitem[Gao et~al.(2022b)]{gao2022kuairand}
+Gao, C., Li, S., Zhang, Y., Chen, J., Li, B., Lei, W., Jiang, P., and He, X. KuaiRand: An unbiased sequential recommendation dataset with randomly exposed videos. In \textit{CIKM}, pp. 3953--3957, 2022.
+\bibitem[Guo et~al.(2017)]{guo2017deepfm}
+Guo, H., Tang, R., Ye, Y., Li, Z., and He, X. DeepFM: A factorization-machine based neural network for CTR prediction. In \textit{IJCAI}, 2017.
+\bibitem[Kallus and Zhou(2018)]{kallus2018continuous}
+Kallus, N. and Zhou, A. Policy evaluation and optimization with continuous treatments. In \textit{AISTATS}, PMLR 84, pp. 1243--1251, 2018.
+\bibitem[Kang and McAuley(2018)]{kang2018sasrec}
+Kang, W.-C. and McAuley, J. Self-attentive sequential recommendation. In \textit{ICDM}, 2018.
+\bibitem[Song et~al.(2019)]{song2019autoint}
+Song, W., Shi, C., Xiao, Z., Duan, Z., Xu, Y., Zhang, M., and Tang, J. AutoInt: Automatic feature interaction learning via self-attentive neural networks. In \textit{CIKM}, 2019.
+\bibitem[Tang and Wang(2018)]{tang2018caser}
+Tang, J. and Wang, K. Personalized top-N sequential recommendation via convolutional sequence embedding. In \textit{WSDM}, 2018.
+\bibitem[Wang et~al.(2017)]{wang2017dcn}
+Wang, R., Fu, B., Fu, G., and Wang, M. Deep \& cross network for ad click predictions. In \textit{ADKDD}, 2017.
+\bibitem[Xu et~al.(2023)]{xu2023causal}
+Xu, S., Ji, J., Li, Y., Ge, Y., Tan, J., and Zhang, Y. Causal inference for recommendation: Foundations, methods and applications. \textit{arXiv:2301.04016}, 2023.
+\bibitem[Yu et~al.(2022)]{yu2022mdp2}
+Yu, S., Liu, Z., Wan, S., Zheng, J., Li, Z., and Zhou, F. MDP$^2$ Forest: A constrained continuous multi-dimensional policy optimization approach for short-video recommendation. In \textit{KDD}, 2022.
+\bibitem[Zhou et~al.(2018)]{zhou2018din}
+Zhou, G. et al. Deep interest network for click-through rate prediction. In \textit{KDD}, 2018.
+\bibitem[Zhou et~al.(2019)]{zhou2019dien}
+Zhou, G. et al. Deep interest evolution network for click-through rate prediction. In \textit{AAAI}, 2019.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Implementation Details}\label{app:implementation}
+\subsection{Model Configurations}
+Table~\ref{tab:config} lists the default architecture settings.
+\begin{table}[H]
+ \centering
+ \caption{Model-specific default hyperparameters. All models use embedding dimension 16 and dropout 0.1.}\label{tab:config}
+ \small
+ \begin{tabular}{lp{0.71\linewidth}}
+ \toprule
+ Model & Architecture settings \\
+ \midrule
+ Wide \& Deep & MLP widths (64, 32); 16,384 hash buckets \\
+ DCN & MLP widths (64, 32); 3 cross layers \\
+ DeepFM & MLP widths (64, 32) \\
+ AutoInt & 2 attention layers; 2 heads \\
+ DIN & MLP widths (64, 32); attention widths (32, 16); history length 10 \\
+ DIEN & MLP widths (64, 32); GRU dimension 16; auxiliary widths (32, 16); auxiliary weight 0.1; history length 10 \\
+ SASRec & 2 attention layers; 2 heads; FFN dimension 32; history length 10 \\
+ Caser & 8 horizontal filters per kernel height; 4 vertical filters; history length 10 \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+\subsection{Logged baseline reproduction}
+The code is available at \url{https://github.com/FSmisaka/Category_Exposure_Optimization_in_RecSys}. The current data and baseline pipeline uses Python 3.11, NumPy, pandas, SciPy and PyTorch. For a KuaiRec check on logged slates using the default seed of 42, run the commands below after placing the raw data as described in the repository README. The five-seed experiment on user-level pools uses the command in \appendixlink{app:kuairec-ranking}{Appendix~\ref*{app:kuairec-ranking}}.
+\begin{verbatim}
+python -m src.data.build --dataset kuairec --pool-size 50 --top-n 10
+python -m src.data.split --dataset kuairec
+python -m src.train.trainer --dataset kuairec --model all
+python -m src.evaluation.evaluator --dataset kuairec --model all
+\end{verbatim}
+Data-generation settings and diagnostics are recorded in \texttt{metadata.json}. The baseline checkpoints store model and training configurations, vocabulary and build identifiers. Training histories are written to \texttt{train.json}, and the held-out metrics to \texttt{test.json}. The evaluator checks that checkpoint and data identifiers match. The model implementations draw on \href{https://github.com/datawhalechina/fun-rec/tree/5f7bd84d4403b5f92b6bedbd31e3984ef00a4572/src/funrec/models}{fun-rec} and the \href{https://github.com/FSmisaka/Reasoning4GenRec-Reproduction/blob/a8cdd952b496851fe5de40aec211536f002638c6/src/models/caser.py}{Caser implementation in Reasoning4GenRec-Reproduction}.
+% TODO: Record exact commit, dependency versions, OS, hardware, runtimes, main.py/smoke test,
+% causal-method commands, and paper-to-code mapping for all final figures and tables.
+
+\subsection{KuaiRec logging and ranking protocol}\label{app:kuairec-ranking}
+\paragraph{Chronology and labels.}
+We used the KuaiRec small matrix. The earliest quarter of timestamped events supplied the user profiles and popularity counts. In the remaining period, we kept the first eligible record per user--video pair and set the binary relevance label to $\mathbf{1}\{\mathrm{watch\ ratio}\geq1\}$. Global event-time boundaries divided these records into training, validation and test windows (nominally 70/15/15). A user could appear in all three. Within each window, the logger divided each user's chronological records into pools of up to 50 and displayed ten videos from each eligible pool. All policies used the same pools, 30 original categories and $\kappa=50$. Each policy produced 47,897 training slates (478,970 displays) per logging seed.
+
+\paragraph{Backends and group responses.}
+For each logging seed (42, 71, 103, 137 and 211) and policy, we trained all eight backends separately with training seed 42. We retained the checkpoint with the lowest LogLoss on the logged validation slates. Sequence features used only earlier positive training events. We grouped the 30 categories into five response groups by Ward clustering their centered, unit-normalized historical exposure-share vectors across users. Neighbor searches used the original 30-dimensional user profiles. Each training slate contributed the exposure count $k$ and the fraction of positive videos for each displayed group. We estimated the within-group rate $p_g(k)$ using 30 neighboring users, inverse propensity weights estimated with 50 neighbors (propensity floor 0.01) and at least five supporting slates.
+
+\paragraph{Re-ranking and validation.}
+For each user, let $k$ be group $g$'s count in the backend's original top ten. MTEF uses $b_g=p_g(k+1)-p_g(k)$; EHG uses $b_g=(k+1)p_g(k+1)-k p_g(k)$. We set the zero-seat reference to zero. When adjacent rates were unavailable, MTEF used zero and EHG used $p_g(1)$, falling back to zero when that rate was unavailable. We computed bonuses once and ranked the entire pool by backend probability plus $\alpha b_g$. Both methods used $\alpha\in\{0,.002,.005,.01,.025,.05,.1,.2,.4,1\}$. Within each backend, environment, seed and method, we maximized mean validation NDCG@10, choosing the smallest weight at a tie. Both test metrics used the same selected weight and ranking.
+
+\paragraph{Test population and aggregation.}
+Each validation or test user contributed one pool with up to 1,000 labeled candidates. Both windows contained 1,411 users; test pools ranged from 241 to 573 videos (median 353). Recall@10 divides the number of relevant recommendations by the number of relevant videos in that user's pool. NDCG@10 uses binary relevance, rank discount $1/\log_2(j+1)$ and the best possible top-ten DCG for that pool. A user with no relevant candidates receives zero on both metrics. We averaged over users, then weighted seeds, backends and logging environments equally. For each overall gain, we averaged the paired differences within user and resampled users 2,000 times (seed 42); percentile 95\% intervals are conditional on these five logs.
+
+\paragraph{Reproduction.}
+From the repository root, the following command builds the logs, fits the backends, selects each method's weight on validation NDCG@10 and evaluates the resulting rankings. The pipeline checks checkpoint identities and compares pool fingerprints across seeds. Validation grids, the main table and paired intervals are available under \texttt{results/kuairec\_report/summary/}.
+\begin{verbatim}
+python -m src.evaluation.kuairec_report
+\end{verbatim}
+
+\subsection{Research Schematic}
+Figure~\ref{fig:proposal} traces the proposed workflow from user histories to exposure logs and policy evaluation.
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=0.88\linewidth]{Preliminary_approach.png}
+ \caption{Original proposal schematic. The current implementation separates category popularity and item popularity into $\lambda_g$ and $\lambda_q$ and uses Dirichlet quota allocation with sampling without replacement. The causal-method and pipeline-stage comparisons in the upper-right panel are planned experiments.}
+ \label{fig:proposal}
+\end{figure}
+
+\clearpage
+\section{Supplementary Experimental Results}\label{app:kuairec-details}
+\subsection{KuaiRec performance by backend}\label{app:backend-results}
+Table~\ref{tab:kuairec-backends} reports scores and paired changes for each backend. Across all backends and environments, the 95\% paired user-bootstrap intervals for MTEF's gains were $[0.000026,0.000105]$ in Recall@10 and $[0.000125,0.000679]$ in NDCG@10. For EHG they were $[0.000119,0.000197]$ and $[0.001002,0.001541]$, respectively. Excluding SASRec and Caser, EHG's intervals included zero on both metrics. Validation selected zero weight in 18 of 120 MTEF fits and 27 of 120 EHG fits.
+
+\begin{table}[H]
+\centering
+\caption{Detailed test scores, multiplied by 1,000 throughout for readability. Base is the absolute backend score; $\Delta$ is the paired change from the same backend. Each cell averages five logging seeds. Mean weights the eight backends equally.}
+\label{tab:kuairec-backends}
+\footnotesize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Logging & Measure & W\&D & DCN & DeepFM & AutoInt & DIN & DIEN & SASRec & Caser & Mean\\
+\midrule
+\multicolumn{11}{l}{\textbf{Recall@10} ($\times 1{,}000$)}\\
+Uniform & Base & 63.86 & 64.23 & 64.04 & 63.75 & 63.92 & 64.08 & 61.05 & 60.41 & 63.17 \\
+ & $\Delta$ MTEF & -0.013 & +0.018 & +0.003 & +0.040 & -0.003 & +0.032 & +0.312 & -0.044 & +0.043 \\
+ & $\Delta$ EHG & +0.009 & -0.026 & +0.008 & +0.015 & +0.010 & +0.003 & +0.643 & +0.422 & +0.135 \\
+Preference & Base & 63.94 & 64.26 & 64.03 & 64.07 & 64.12 & 64.08 & 60.75 & 60.40 & 63.21 \\
+ & $\Delta$ MTEF & +0.016 & -0.024 & -0.020 & +0.017 & +0.043 & +0.036 & +0.264 & +0.269 & +0.075 \\
+ & $\Delta$ EHG & +0.036 & -0.004 & -0.009 & -0.010 & -0.009 & -0.027 & +0.722 & +0.778 & +0.185 \\
+Pref. + pop. & Base & 63.41 & 63.28 & 63.32 & 63.12 & 63.46 & 63.55 & 59.84 & 60.05 & 62.50 \\
+ & $\Delta$ MTEF & -0.025 & +0.064 & +0.020 & +0.039 & +0.018 & +0.036 & +0.354 & +0.149 & +0.082 \\
+ & $\Delta$ EHG & +0.009 & +0.016 & +0.023 & +0.024 & +0.015 & -0.020 & +0.510 & +0.635 & +0.152 \\
+All three & $\Delta$ MTEF & -0.008 & +0.019 & +0.001 & +0.032 & +0.019 & +0.035 & +0.310 & +0.125 & +0.067 \\
+ & $\Delta$ EHG & +0.018 & -0.005 & +0.007 & +0.010 & +0.005 & -0.015 & +0.625 & +0.612 & +0.157 \\
+\midrule
+\multicolumn{11}{l}{\textbf{NDCG@10} ($\times 1{,}000$)}\\
+Uniform & Base & 721.40 & 725.31 & 723.82 & 722.52 & 721.10 & 722.66 & 686.92 & 672.10 & 711.98 \\
+ & $\Delta$ MTEF & -0.157 & +0.073 & +0.000 & +0.287 & +0.020 & +0.365 & +1.971 & -1.011 & +0.193 \\
+ & $\Delta$ EHG & +0.047 & -0.258 & -0.042 & +0.127 & +0.206 & +0.024 & +6.276 & +4.609 & +1.374 \\
+Preference & Base & 723.46 & 726.36 & 724.13 & 724.66 & 724.44 & 723.62 & 686.03 & 678.36 & 713.88 \\
+ & $\Delta$ MTEF & +0.053 & -0.088 & -0.167 & +0.146 & +0.187 & -0.001 & +2.022 & +1.829 & +0.497 \\
+ & $\Delta$ EHG & +0.206 & -0.019 & +0.005 & -0.122 & -0.052 & -0.395 & +5.091 & +5.398 & +1.264 \\
+Pref. + pop. & Base & 720.04 & 718.98 & 719.35 & 717.20 & 720.25 & 720.65 & 679.74 & 679.00 & 709.40 \\
+ & $\Delta$ MTEF & -0.160 & +0.226 & +0.157 & +0.313 & -0.028 & +0.134 & +2.740 & +0.837 & +0.527 \\
+ & $\Delta$ EHG & -0.028 & +0.041 & +0.041 & +0.069 & -0.047 & -0.136 & +3.689 & +5.567 & +1.150 \\
+All three & $\Delta$ MTEF & -0.088 & +0.070 & -0.003 & +0.248 & +0.060 & +0.166 & +2.244 & +0.551 & +0.406 \\
+ & $\Delta$ EHG & +0.075 & -0.079 & +0.001 & +0.025 & +0.035 & -0.169 & +5.019 & +5.191 & +1.262 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Training exposure across the original categories}\label{app:category-shares}
+Figure~\ref{fig:kuairec-category-shares} shows how the three logging policies distribute exposure across the same 30 categories.
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth,trim=0bp 178bp 0bp 21bp,clip]{kuairec_exposure.pdf}
+ \caption{Share of all KuaiRec training displays assigned to each of the 30 original categories, averaged over five logging seeds. Columns use the same category order in every row, sorted by decreasing share under preference-plus-popularity logging.}
+ \label{fig:kuairec-category-shares}
+\end{figure}
+
+% Inserted after every original figure and table. Original Table 5 stays Table 5.
+\clearpage
+\section{Supplementary MDP$^2$ Reranking Experiment}\label{app:mdp-extension}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theHtable}{mdpsupp.\arabic{table}}
+\setcounter{table}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{mdpsupp.\arabic{figure}}
+\setcounter{figure}{0}
+
+\subsection{Relation to the original experiment}\label{app:mdp-reproduction}
+The original exposure figures and Tables~\ref{tab:kuairec-user-replay} and~\ref{tab:kuairec-backends} are retained with their original values. This appendix reports a separate local rerun of the uploaded AndyHanchenXu implementation, extended with MDP$^2$ policies. It uses the same specified KuaiRec protocol: eight backends, three logging mechanisms, five logging seeds (42, 71, 103, 137 and 211), training seed 42, 47,897 training slates per condition, and shared evaluation pools for 1,411 users. It does not replace the original tables or establish their exact numerical reproduction.
+
+An independent comparison checks all 198 printed values in Table~\ref{tab:kuairec-backends}, including its Mean columns and All three rows. Only five agree at the original displayed precision. The largest absolute discrepancy is 1.808508 in the table's $\times1{,}000$ units, or 0.001808508 on the unscaled metric. Table~\ref{tab:mdp-reproduction-audit} illustrates the differences. Mean backend NDCG@10 is 0.711962 in the local rerun, compared with 0.71175 in the original report. The differences are not explained by rounding alone. Every MDP gain below is calculated against the matching local-rerun backend; adding these gains to the original table's baseline would mix different fitted models.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{The three largest absolute differences from the original Table~\ref{tab:kuairec-backends}. All three concern NDCG@10. Values use the original table's $\times1{,}000$ units; Difference is local rerun minus original, not a reranker gain.}\label{tab:mdp-reproduction-audit}
+\begin{tabular}{lllrrr}
+\toprule
+Logging & Backend & Measure & Original & Local rerun & Difference \\
+\midrule
+Pref. + pop. & SASRec & Base & 679.74 & 681.549 & +1.809 \\
+Uniform & Caser & Base & 672.10 & 670.341 & -1.759 \\
+Uniform & SASRec & $\Delta$ EHG & 6.276 & 4.764 & -1.512 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The archived upload contains 38 Python source files. Comparing their saved hashes with the current files finds only a change to the data builder's operating-system file lock, with one added locking module. Model definitions, data-selection logic, training and evaluation code are unchanged. The local rerun uses Python 3.9.23, NumPy 1.21.5, pandas 1.2.4, SciPy 1.10.1 and PyTorch 2.6.0+cu126 on CPU with two PyTorch threads. The uploaded README specifies Python 3.12, and its requirements specify NumPy 1.26.4, pandas 2.2.3, SciPy 1.13.1 and PyTorch 2.14.0. These are confirmed runtime differences, not a demonstrated explanation of every numerical discrepancy. The original table's per-seed outputs, checkpoints and actual environment record have not been located in the upload, so its generating state has not been established.
+
+\subsection{Forest inputs, support and configuration}
+We use the same five historical category groups as MTEF and EHG. For user $u$ and training slate $s$, the forest input is $X_u=(h_{u1},\ldots,h_{u5},\log(1+n_u))$, where $h_{ug}$ is a grouped historical exposure share and $n_u$ is the historical event count. Treatment $T_{sg}$ is the fraction of the slate's ten videos belonging to group $g$; outcome $Y_s$ is its mean binary feedback. Historical features precede the replay period, and all 47,897 training slates are used. Validation and test feedback do not enter forest fitting.
+
+The local author-source NL and FC implementations are called through \texttt{mdp2\_author.adapter}. Their policy search and tree routines are retained. An initial training-only diagnostic with \texttt{min\_size=2} fails to produce a valid policy in 20 of 30 depth-one trees. This continuous-treatment parameter controls support among interval representatives, rather than simply the number of users in a leaf. With discrete shares from ten-item slates, the initial setting often has inadequate support. Before the first test evaluation of this run, we fixed \texttt{min\_size=1}, ten depth-two trees per forest, internal split fraction 0.2, penalty weight 0.5 and forest seed 42. Honest options are off. Trees use distinct deterministic seeds and the complete training pool without an additional bootstrap. This is a declared parameter adaptation, not a reproduction of the original MDP$^2$ paper's simulation scale.
+
+All 30 main forests and 300 trees finish with valid policies. Predictions average all ten trees' nonnegative, unit-sum vectors. No failed tree is omitted and no invalid policy is replaced by a training mean. Forest fitting uses Python 3.11.4, NumPy 1.24.4, pandas 2.2.2, SciPy 1.14.1 and scikit-learn 1.5.2. The unsuccessful initial diagnostics remain recorded separately.
+
+\subsection{From an exposure policy to a ranked list}
+NL and FC are forest variants. Score guidance and direct quotas are two project-specific adapters for applying either forest's policy to the same backend scores; they are not two algorithms attributed to the MDP$^2$ paper.
+
+\paragraph{Score guidance.}
+Let $\widehat t_{ug}$ be the predicted group share and $c^{(0)}_{ug}$ the group's share in the backend's original top ten. For each candidate, we use
+\begin{equation}
+ s'_{ui}=\widehat p_{ui}+\alpha\bigl(\widehat t_{u,g(i)}-c^{(0)}_{u,g(i)}\bigr).
+ \label{eq:mdp-guidance}
+\end{equation}
+The adjustment is computed once from the original list. We select the ten largest adjusted scores, retaining the backend order at ties. This encourages a composition change without enforcing exact group counts; $\alpha=0$ exactly recovers the backend. Each backend, logging condition, seed and method chooses $\alpha$ on validation NDCG@10 from the same grid as MTEF/EHG, $\{0,.002,.005,.01,.025,.05,.1,.2,.4,1\}$, with ties favoring the smaller value. Both test metrics use that one selected ranking.
+
+\paragraph{Direct quotas and controls.}
+Starting from zero group counts $q_g$, we allocate ten slots by repeatedly choosing the largest remaining deficit $10\widehat t_{ug}-q_g$, excluding groups whose available candidates have been exhausted. Within each group we choose the highest backend-scored items, then order the complete list by backend score. Uniform group shares and the training-mean treatment vector are evaluated with both adapters. These controls separate learned policies from nonpersonalized composition adjustments. Direct quotas have no validation-tuned interpolation weight.
+
+\subsection{Overall results and paired comparisons}
+Table~\ref{tab:mdp-overall} uses local-rerun values throughout. Each cell averages users, then weights the five logging seeds, three environments and eight backends equally. Every $\Delta$ is the method's score minus its matching backend score; a positive value is better. NL guidance improves NDCG@10 by 0.001410 over the backend (about 0.20\% relative), whereas direct NL quotas reduce it by 0.037472. Both quota controls also decrease ranking quality. The quota results therefore do not support directly imposing the estimated category composition.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Supplementary local-rerun test results, equally averaged over five logging seeds, three exposure environments and eight backends. All scores and changes are multiplied by 1,000. Changes are paired against the local-rerun backend; higher is better.}\label{tab:mdp-overall}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Recall@10 & NDCG@10 & $\Delta$ Recall & $\Delta$ NDCG \\
+\midrule
+Backend & 62.970 & 711.962 & +0.000 & +0.000 \\
+MTEF & 63.032 & 712.349 & +0.062 & +0.387 \\
+EHG & 63.133 & 713.173 & +0.163 & +1.212 \\
+\midrule
+Uniform-share guidance & 62.923 & 711.620 & -0.046 & -0.341 \\
+Training-mean guidance & 63.103 & 712.862 & +0.133 & +0.900 \\
+\mdp-NL guidance & 63.160 & 713.372 & +0.191 & +1.410 \\
+\mdp-FC guidance & 63.106 & 713.175 & +0.136 & +1.213 \\
+\midrule
+Uniform quota & 51.789 & 632.786 & -11.181 & -79.176 \\
+Training-mean quota & 60.403 & 695.797 & -2.567 & -16.164 \\
+\mdp-NL quota & 56.967 & 674.489 & -6.002 & -37.472 \\
+\mdp-FC quota & 58.558 & 684.443 & -4.411 & -27.519 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+For Table~\ref{tab:mdp-ci}, paired differences are averaged across conditions within each user, and users are resampled 2,000 times with seed 42. Percentile 95\% intervals condition on the fitted models, five realized logs and selected weights; they do not include retraining uncertainty. NL's NDCG advantage over EHG is 0.000199 with interval [$-0.000090$, $0.000501$]. FC is approximately tied with EHG. Neither provides clear overall evidence of improvement over EHG. NL improves over the training-mean guidance control by 0.000510, with interval [0.000262, 0.000747]. Figure~\ref{fig:mdp-gains} summarizes the paired comparisons with the backend.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Paired differences for MDP guidance and percentile 95\% user-bootstrap intervals. All values are multiplied by 1,000. Intervals condition on the fitted models and five realized logs.}\label{tab:mdp-ci}
+\begin{tabular}{llrrrr}
+\toprule
+MDP & Reference & $\Delta$ Recall & 95\% interval & $\Delta$ NDCG & 95\% interval \\
+\midrule
+NL & Backend & +0.191 & [+0.143, +0.238] & +1.410 & [+1.090, +1.735] \\
+NL & EHG & +0.028 & [-0.012, +0.068] & +0.199 & [-0.090, +0.501] \\
+NL & Train mean & +0.058 & [+0.026, +0.090] & +0.510 & [+0.262, +0.747] \\
+\midrule
+FC & Backend & +0.136 & [+0.086, +0.187] & +1.213 & [+0.851, +1.575] \\
+FC & EHG & -0.027 & [-0.065, +0.013] & +0.001 & [-0.283, +0.293] \\
+FC & Train mean & +0.003 & [-0.023, +0.030] & +0.313 & [+0.119, +0.502] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth]{mdp_gain_intervals.pdf}
+ \caption{Supplementary local-rerun gains over matching backends, with 95\% paired user-bootstrap intervals. Both axes use $\times1{,}000$ units. Uniform shares, training mean and both MDP$^2$ variants use score guidance; direct quotas are excluded from this figure and reported in Table~\ref{tab:mdp-overall}.}
+ \label{fig:mdp-gains}
+\end{figure}
+
+\paragraph{Backend dependence and logging seeds.}
+NL's mean NDCG gain is 0.004876 for SASRec/Caser, with interval [0.004013, 0.005783], but only 0.000255 for the other six backends, with interval [$-0.000049$, $0.000554$]. FC's other-six gain is 0.000267 with interval [0.000015, 0.000514]. These subgroup intervals are unadjusted and descriptive. The results do not imply that every backend improves. SASRec and Caser still have lower final scores than the stronger feature-based backends in this configuration, and this does not establish that their architectures are intrinsically inferior. Both forest variants have positive average guidance gains in all five logging seeds; NL's NDCG gain ranges from 0.000788 to 0.001932. These seeds vary logging, not neural initialization. Validation chooses zero guidance weight in 32/120 NL and 15/120 FC fits.
+
+\subsection{Detailed local-rerun comparison}
+Tables~\ref{tab:mdp-recall} and~\ref{tab:mdp-ndcg} follow the backend/environment organization of Table~\ref{tab:kuairec-backends}, but report a distinct run. Base, MTEF, EHG, NL and FC in these tables all use that run's matching checkpoints and pools. NL and FC denote score guidance with the configuration above. All scores and changes are multiplied by 1,000, and each cell averages five logging seeds.
+
+\begin{table}[H]
+\centering\setlength{\tabcolsep}{2.5pt}
+\scriptsize
+\caption{Local-rerun Recall@10 and paired changes ($\times 1{,}000$), averaged over five logging seeds. MDP$^2$ guidance is a score-adjustment adapter with validation-selected weight.}
+\label{tab:mdp-recall}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Logging & Method & W\&D & DCN & DeepFM & AutoInt & DIN & DIEN & SASRec & Caser & Mean\\
+\midrule
+Uniform & Base & 63.83 & 64.24 & 63.97 & 63.69 & 63.98 & 64.01 & 61.13 & 60.54 & 63.17 \\
+ & $\Delta$ MTEF & -0.038 & -0.005 & +0.001 & +0.072 & +0.011 & +0.053 & +0.202 & -0.117 & +0.022 \\
+ & $\Delta$ EHG & -0.003 & +0.016 & -0.034 & +0.020 & +0.019 & +0.017 & +0.423 & +0.631 & +0.136 \\
+ & $\Delta$ NL & -0.009 & +0.063 & -0.004 & -0.002 & +0.120 & +0.010 & +0.691 & +1.193 & +0.258 \\
+ & $\Delta$ FC & +0.014 & +0.015 & -0.029 & +0.029 & +0.072 & +0.047 & +0.624 & +0.823 & +0.199 \\
+\midrule
+Preference & Base & 63.96 & 64.36 & 64.07 & 64.02 & 64.06 & 64.02 & 60.75 & 60.40 & 63.20 \\
+ & $\Delta$ MTEF & -0.001 & -0.009 & +0.019 & +0.063 & -0.001 & +0.029 & +0.306 & +0.348 & +0.094 \\
+ & $\Delta$ EHG & +0.005 & -0.005 & -0.010 & -0.022 & +0.007 & +0.024 & +0.512 & +0.735 & +0.156 \\
+ & $\Delta$ NL & +0.046 & +0.058 & +0.105 & +0.067 & +0.076 & +0.004 & +0.274 & +0.675 & +0.163 \\
+ & $\Delta$ FC & +0.063 & +0.101 & +0.009 & +0.071 & +0.071 & +0.071 & +0.509 & +0.320 & +0.152 \\
+\midrule
+Pref. + pop. & Base & 63.61 & 63.29 & 63.31 & 63.11 & 63.51 & 63.70 & 59.85 & 59.89 & 62.53 \\
+ & $\Delta$ MTEF & +0.001 & -0.040 & +0.025 & +0.010 & +0.005 & -0.003 & +0.254 & +0.310 & +0.070 \\
+ & $\Delta$ EHG & -0.019 & +0.016 & +0.022 & -0.016 & +0.013 & +0.030 & +0.725 & +0.803 & +0.197 \\
+ & $\Delta$ NL & +0.045 & +0.044 & -0.018 & +0.077 & +0.099 & -0.006 & +0.540 & +0.429 & +0.151 \\
+ & $\Delta$ FC & +0.052 & +0.022 & -0.022 & +0.017 & +0.069 & +0.027 & +0.207 & +0.083 & +0.057 \\
+\midrule
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\begin{table}[H]
+\centering\setlength{\tabcolsep}{2.5pt}
+\scriptsize
+\caption{Local-rerun NDCG@10 and paired changes ($\times 1{,}000$), averaged over five logging seeds. MDP$^2$ guidance is a score-adjustment adapter with validation-selected weight.}
+\label{tab:mdp-ndcg}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Logging & Method & W\&D & DCN & DeepFM & AutoInt & DIN & DIEN & SASRec & Caser & Mean\\
+\midrule
+Uniform & Base & 721.65 & 725.55 & 723.23 & 722.13 & 722.27 & 721.94 & 687.38 & 670.34 & 711.81 \\
+ & $\Delta$ MTEF & -0.253 & -0.080 & +0.021 & +0.420 & +0.056 & +0.248 & +1.347 & -1.157 & +0.075 \\
+ & $\Delta$ EHG & +0.061 & -0.112 & -0.552 & -0.528 & +0.107 & +0.092 & +4.764 & +4.783 & +1.077 \\
+ & $\Delta$ NL & -0.049 & +0.171 & +0.112 & +0.141 & +0.960 & +0.041 & +5.624 & +10.251 & +2.157 \\
+ & $\Delta$ FC & +0.283 & +0.034 & -0.125 & +0.264 & +0.475 & +0.308 & +5.795 & +5.983 & +1.627 \\
+\midrule
+Preference & Base & 723.40 & 727.16 & 724.34 & 724.49 & 723.98 & 723.16 & 686.21 & 679.06 & 713.98 \\
+ & $\Delta$ MTEF & +0.020 & +0.013 & +0.184 & +0.145 & +0.007 & +0.259 & +2.211 & +2.269 & +0.639 \\
+ & $\Delta$ EHG & +0.142 & -0.045 & -0.178 & -0.152 & +0.077 & -0.075 & +3.725 & +5.275 & +1.096 \\
+ & $\Delta$ NL & +0.459 & +0.451 & +0.734 & +0.225 & +0.128 & +0.105 & +1.924 & +5.190 & +1.152 \\
+ & $\Delta$ FC & +0.568 & +0.371 & +0.121 & +0.345 & +0.479 & +0.484 & +3.811 & +3.686 & +1.233 \\
+\midrule
+Pref. + pop. & Base & 721.37 & 719.18 & 719.01 & 717.73 & 720.67 & 721.84 & 681.55 & 679.44 & 710.10 \\
+ & $\Delta$ MTEF & -0.089 & -0.427 & +0.256 & -0.039 & +0.006 & -0.007 & +1.927 & +1.954 & +0.447 \\
+ & $\Delta$ EHG & -0.111 & -0.064 & +0.132 & -0.473 & +0.071 & +0.213 & +5.132 & +6.797 & +1.462 \\
+ & $\Delta$ NL & +0.223 & +0.154 & -0.036 & +0.375 & +0.640 & -0.239 & +3.862 & +2.405 & +0.923 \\
+ & $\Delta$ FC & +0.381 & +0.108 & -0.055 & -0.124 & +0.737 & +0.159 & +2.609 & +2.418 & +0.779 \\
+\midrule
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Verification, scope and saved evidence}
+The baseline and MDP evaluations share user-pool fingerprints, checkpoint identities and per-user baseline metrics. Forest manifests retain input/source hashes and tree seeds. Checks verify valid policy vectors, their ten-tree averages, model reload predictions and the validation-selected weights. An independent reconstruction from saved recommended video IDs and raw feedback recomputes 2,709,120 per-user metric values, with maximum absolute error $2.22\times10^{-16}$. These checks establish internal consistency of the local rerun; they do not establish exact agreement with the original Table~\ref{tab:kuairec-backends}.
+
+The experiment is restricted to KuaiRec reranking with recorded feedback held fixed. It neither evaluates recall-stage integration nor establishes KuaiRand or online generalization. The forest is fitted to mean slate feedback, whereas validation selects guidance for NDCG; the objective mismatch and discrete group shares limit interpretation of the policy as an optimal ranked list. The small forest and support-parameter change also limit comparisons with the original MDP$^2$ study.
+
+Saved evidence is under \path{experiments/table5_mdp2/}. The original protocol and pre-test parameter amendment are \path{protocol.json} and \path{protocol_addendum.json}. \path{provenance.json} records the actual baseline runtime. \path{summary/table5_reference_audit.csv} contains the independent 198-cell comparison, and \path{summary/table5_reference_audit.json} records its source/runtime audit. \path{summary/all_per_seed.csv}, \path{summary/paired_intervals.csv} and \path{summary/independent_verification.json} support the supplementary results. Original-table checkpoints and their generating environment remain necessary to trace the numerical discrepancy further. This appendix makes no claim that the original numbers have been exactly reproduced.
+
+
+\section{AI Usage Statement}
+% TODO: Authors should complete the disclosure for all AI usage in literature review, coding,
+% analysis, figures and writing, and document actual problems, corrections and verification.
+
+\section{Division of Work}
+% TODO: Replace with the actual contributions of each member.
+\begin{itemize}
+ \item Hanchen Xu: \textit{[To be completed.]}
+ \item Yiyao Wang: \textit{[To be completed.]}
+ \item Yichi Zhang: \textit{[To be completed.]}
+\end{itemize}
+\end{document}

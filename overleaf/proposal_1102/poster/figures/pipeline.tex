@@ -1,0 +1,17 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\chartfont,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (28.3,5.8);
+  \fill[axisgray!7] (0,.49) rectangle (6.09,5.29);
+  \node[font=\keyfont,text=black] at (3.045,3.52){One user};
+  \node at (3.045,2.43){Fixed candidates};
+  \node at (3.045,1.64){and scores $s_i$};
+  \draw[axisgray,line width=1.1pt] (6.09,2.89)--(7.13,2.89) (7.13,1.01)--(7.13,4.77);
+  \foreach \y/\ink/\namefmt/\formula in {4.77/axisgray/Base/{s_i},2.89/tsinghua/MTEF/{s_i+\alpha\,b^{\mathrm{MTEF}}_{g(i)}},1.01/bid/EHG/{s_i+\alpha\,b^{\mathrm{EHG}}_{g(i)}}}{
+    \draw[axisgray,line width=1.1pt,-{Stealth[length=3.2mm]}] (7.13,\y)--(8.24,\y);
+    \fill[\ink] (8.39,\y-.78) rectangle ++(4.55,1.56);
+    \node[text=white,font=\keyfont] at (10.665,\y){\namefmt};
+    \fill[\ink!7] (12.94,\y-.78) rectangle ++(9.09,1.56);
+    \node[text=\ink,font=\keyfont\boldmath] at (17.485,\y){$\formula$};
+    \draw[\ink,line width=1.20pt,-{Stealth[length=3.2mm]}] (22.26,\y)--(23.85,\y);
+    \draw[\ink,line width=1.1pt] (24.05,\y-.76) rectangle ++(4.19,1.52);
+    \node[font=\keyfont,text=\ink] at (26.145,\y){Top 10};}
+\end{tikzpicture}

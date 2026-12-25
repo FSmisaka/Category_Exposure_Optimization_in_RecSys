@@ -1,0 +1,23 @@
+\begin{block}{\study{1}What is one more category slot worth?}
+  We cluster the 30 categories into five groups with similar exposure histories. For a given user, let $p(k)$ be the estimated hit rate of videos in one group when it occupies $k$ of ten slots.
+
+  \posterbold{Estimating the response.} We look at training lists from the 30 users with the most similar category profiles. We weight each list by the inverse of its estimated slot-count probability.
+  \chart{bonus}
+  \smallnote{Illustrative rates for one group. UpliftRec-MTEF (Chen et al., 2024) measures the change in hit rate. Our Expected Hit Gain (EHG) measures the change in expected hits within that group.}
+  \posterbold{Why the distinction matters.} The group's hit rate falls from 60\% to 50\%, yet it gains 0.30 expected hits. The net change also depends on the video it displaces.
+\end{block}
+
+\begin{block}{A paired test with the same candidates and scores}
+  Each log has \posterbold{47,897 training lists}. We fit eight models for each of three policies and five seeds, selecting checkpoints by validation log loss on displayed videos.
+  \chart{pipeline}
+  \posterbold{Reranking.} A group's count in the original top ten sets a bonus for all its videos. Each method picks the best of ten weights $\alpha$ by validation NDCG@10.
+
+  \smallnote{Each rate needs at least five lists. If a rate is missing, MTEF assigns zero bonus and EHG uses $p(1)$ when available, otherwise zero. Both use $p(0)=0$.}
+  \posterbold{Test.} Each of 1,411 users has one pool of 241--573 labeled videos (median 353). All three rankings draw ten from the full pool.
+\end{block}
+
+\begin{block}{Both methods improve average ranking quality}
+  \chart{scores}
+  \smallnote{Base ranks by the model's original scores. Recall@10 measures the fraction of relevant videos retrieved. NDCG@10 gives more credit to hits near the top. We average over users, five logging seeds and eight models.}
+  \posterbold{EHG has the highest mean in all three settings.} With ties broken by video ID, EHG raises NDCG@10 from 0.71175 to 0.71302. The gain varies substantially across scoring models.
+\end{block}

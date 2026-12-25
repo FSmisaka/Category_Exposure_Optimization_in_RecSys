@@ -1,0 +1,30 @@
+\begin{block}{Which videos become training data?}
+  A feed has ten slots. If a platform favors familiar or popular videos, how much can we improve its recommendations by adjusting the mix of categories?
+
+  \posterbold{KuaiRec.} We draw on 4.49 million timestamped views (Gao et al., 2022). We vary which videos appear but retain recorded watch times. A hit means watching for at least the video's duration.
+  \chart{timeline}
+  \smallnote{The earliest quarter defines familiarity and popularity. We keep one record per user--video pair in the remaining period and split by time.}
+\end{block}
+
+\begin{block}{One candidate pool, three training lists}
+  For each user, we divide the training history into pools of up to 50 videos. Each policy allocates ten slots across 30 categories, then samples videos within each category.
+  \chart{slates}
+  \smallnote{Example from the training logs. Each position represents the same video across all three grids. Color marks the ten selected videos.}
+  {\tablesize
+   \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+     \toprule
+     \posterbold{Policy} & \posterbold{Category weights} & \posterbold{Video weights}\\
+     \midrule
+     Uniform & Equal & Equal\\
+     Preference & User history & Equal\\
+     Pref. + pop. & History and popularity & Popularity\\
+     \bottomrule
+   \end{tabular*}\par}
+  The preference and uniform lists share \posterbold{7.47 of ten} videos on average. Adding popularity cuts that overlap to \posterbold{3.31}.
+\end{block}
+
+\begin{block}{What changes in every 100 displays?}
+  \chart{exposure}
+  \smallnote{Familiar categories are those a user saw most often. Popular videos have the most recorded views across users. The panels use different scales.}
+  \posterbold{The two biases have different effects.} Preference weighting raises exposure to familiar categories while popular videos stay near 4.5 per 100 displays. Adding popularity doubles their exposure to 9.03 and raises the top five categories' share to 59.0\%.
+\end{block}

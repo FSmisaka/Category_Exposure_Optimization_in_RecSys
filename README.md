@@ -11,6 +11,7 @@
 | [src/models](src/models) | 八个视频打分模型和基于类别响应的重排 | 各后端实现、`UpliftRec.py` |
 | [src/train](src/train) | 构造训练特征与历史序列、按验证损失保存最优模型 | `data.py`、`trainer.py` |
 | [src/evaluation](src/evaluation) | 日志评测、共同候选池评测、实验汇总与绘图 | `evaluator.py`、`user_pool.py`、`kuairec_report.py`、`report_summary.py` |
+| [overleaf](overleaf) | 课程提案、报告与海报，保留清华 Overleaf 项目目录结构 | [文稿入口与同步说明](overleaf/README.md) |
 
 单独评测后端时，依次运行 `src.data.build`、`src.data.split`、`src.train.trainer` 和 `src.evaluation.evaluator`，在已展示的列表内计算排序指标。复现 KuaiRec 共同候选池 Top-10 实验时，准备好原始数据后直接运行 [一键复现入口](#复现曝光分析与重排实验)，它会自行构建独立的日志和检查点。
 

@@ -32,6 +32,25 @@ venv/
 .env.*
 !.env.example
 !.env.template
+.olauth
+.olcli.json
+
+# Overleaf build files. Keep figures, logos and the original poster exports.
+/overleaf/**/*.aux
+/overleaf/**/*.bbl
+/overleaf/**/*.blg
+/overleaf/**/*.fdb_latexmk
+/overleaf/**/*.fls
+/overleaf/**/*.nav
+/overleaf/**/*.out
+/overleaf/**/*.snm
+/overleaf/**/*.synctex.gz
+/overleaf/**/*.toc
+/overleaf/**/*.vrb
+/overleaf/**/*.xdv
+/overleaf/**/Final_Report/final_report*.pdf
+/overleaf/**/Research_Proposal/proposal.pdf
+/overleaf/**/poster/main.pdf
 
 # Logs
 *.log

@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\figurelabel,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (26.2,8.36);
+  \node[anchor=west,font=\chartfont\bfseries,text=bid] at (.08,7.87){EHG gain in NDCG@10 $\times$ 1,000};
+  \draw[stone!65,line width=1.4pt] (15.67,7.87)--(16.93,7.87);
+  \node[anchor=west] at (17.87,7.87){One seed};
+  \draw[bid,line width=2.8pt] (21.61,7.87)--(22.86,7.87);
+  \node[anchor=west] at (23.11,7.87){Mean};
+  \foreach \v in {0,1,2,3}{
+    \draw[softgrid,dashed,line width=.95pt](1.06,1.63+1.55*\v)--(26.1,1.63+1.55*\v);
+    \node[anchor=east] at (.69,1.63+1.55*\v){\v};}
+  \draw[stone] (1.06,1.63)--(26.1,1.63);
+  \newcommand{\seedrow}[8]{%
+    \pgfmathsetmacro{\x}{4.21+9.1*#1}
+    \node[font=\figurelabel\bfseries] at (\x,1.08){#2};
+    \node[font=\chartfont\bfseries,text=bid] at (\x,.37){#3};
+    \coordinate (av#1) at (\x,{1.63+1.55*(#3)});
+    \foreach \val [count=\j] in {#4,#5,#6,#7,#8}{\coordinate (s#1-\j) at (\x,{1.63+1.55*\val});}}
+  \seeddata
+  \foreach \j in {1,2,3,4,5}{
+    \draw[stone!63,line width=1.35pt] (s0-\j)--(s1-\j)--(s2-\j);
+    \foreach \i in {0,1,2}\draw[fill=white,draw=stone!80,line width=1.2pt] (s\i-\j) circle (.115);}
+  \draw[line width=3.0pt,bid] (av0)--(av1)--(av2);
+  \foreach \i in {0,1,2}\fill[bid] (av\i) circle (.155);
+\end{tikzpicture}

@@ -1,0 +1,252 @@
+\documentclass{article}
+
+% if you need to pass options to natbib, use, e.g.:
+%     \PassOptionsToPackage{numbers, compress}{natbib}
+% before loading neurips_2026
+
+% The authors should use one of these tracks.
+% Before accepting by the NeurIPS conference, select one of the options below.
+% 0. "default" for submission
+\usepackage[preprint]{neurips_2026}
+% the "default" option is equal to the "main" option, which is used for the Main Track with double-blind reviewing.
+% 1. "main" option is used for the Main Track
+%  \usepackage[main]{neurips_2026}
+% 2. "position" option is used for the Position Paper Track
+%  \usepackage[position]{neurips_2026}
+% 3. "eandd" option is used for the Evaluations & Datasets Track
+ % \usepackage[eandd]{neurips_2026}
+% 4. "creativeai" option is used for the Creative AI Track
+%  \usepackage[creativeai]{neurips_2026}
+% 5. "sglblindworkshop" option is used for the Workshop with single-blind reviewing
+ % \usepackage[sglblindworkshop]{neurips_2026}
+% 6. "dblblindworkshop" option is used for the Workshop with double-blind reviewing
+%  \usepackage[dblblindworkshop]{neurips_2026}
+% 7. "education" option is used for the Education Track
+%  \usepackage[education]{neurips_2026}
+
+
+% After being accepted, the authors should add "final" behind the track to compile a camera-ready version.
+% 1. Main Track
+ % \usepackage[main, final]{neurips_2026}
+% 2. Position Paper Track
+%  \usepackage[position, final]{neurips_2026}
+% 3. Evaluations & Datasets Track
+ % \usepackage[eandd, final]{neurips_2026}
+% 4. Creative AI Track
+%  \usepackage[creativeai, final]{neurips_2026}
+% 5. Workshop with single-blind reviewing
+%  \usepackage[sglblindworkshop, final]{neurips_2026}
+% 6. Workshop with double-blind reviewing
+%  \usepackage[dblblindworkshop, final]{neurips_2026}
+% Note. For the workshop paper template, both \title{} and \workshoptitle{} are required, with the former indicating the paper title shown in the title and the latter indicating the workshop title displayed in the footnote.
+% For workshops (5., 6.), the authors should add the name of the workshop, "\workshoptitle" command is used to set the workshop title.
+% \workshoptitle{WORKSHOP TITLE}
+% 7. Education Track
+% \usepackage[education, final]{neurips_2026}
+
+% "preprint" option is used for arXiv or other preprint submissions
+ % \usepackage[preprint]{neurips_2026}
+
+% to avoid loading the natbib package, add option nonatbib:
+%    \usepackage[nonatbib]{neurips_2026}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+
+% Keep author names visible, but drop the preprint footer.
+\makeatletter
+\renewcommand{\@notice}{}
+\makeatother
+
+% Note. For the workshop paper template, both \title{} and \workshoptitle{} are required, with the former indicating the paper title shown in the title and the latter indicating the workshop title displayed in the footnote.
+\title{Causal Methods for Category Exposure Optimization in Recommender Systems}
+
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to LaTeX to determine where to break the
+% lines. Using \AND forces a line break at that point. So, if LaTeX puts 3 of 4
+% authors names on the first line, and the last on the second line, try using
+% \AND instead of \And before the third author name.
+
+
+\author{%
+  Hanchen Xu \\
+  Student ID: 2026211226 \\
+  \And
+  Yiyao Wang \\
+  Student ID: 2026211232 \\
+  \And
+  Yichi Zhang \\
+  Student ID: 2026211239 \\
+}
+
+
+\begin{document}
+
+
+\maketitle
+
+
+\section{Project type}
+
+This project is a comparative method study of category exposure optimization in recommender systems. It compares ranking policies that select items by predicted scores with causal policy-learning methods, represented by MDP$^2$ Forest and UpliftRec \citep{yu2022mdp2,chen2024upliftrec}.
+
+
+\section{Research question and why it matters}
+
+Traditional recommender systems typically train predictive models based on users' historical behaviors and rank candidate items according to predicted click-through rates (CTR) or other metrics.\citep{xu2023causal} However, historical exposures are not randomly assigned: platforms determine which content to display based on users' interests and past behaviors, which also influence their clicking behavior. Therefore, a high predicted CTR does not necessarily imply that actively increasing the exposure of a particular category will lead to better outcomes.
+
+Causal inference offers an alternative perspective: rather than merely predicting how users will respond under existing exposure conditions, it investigates how actively changing exposure strategies affects user feedback. For example, the same user may exhibit different outcomes under two different intervention conditions. However, in practice, only one of these outcomes can usually be observed, while the other remains counterfactual. Therefore, historical data and causal inference methods are needed to estimate the intervention effects of different exposure strategies under certain assumptions, and to optimize recommendation strategies accordingly.
+
+Building on this perspective, this project compares traditional predictive and ranking methods with causal inference-based policy learning and optimization methods, examining their recommendation performance across different datasets under varying exposure assignment mechanisms. The study aims to investigate whether causal methods can achieve better recommendation performance in the presence of exposure selection bias, as well as the advantages of different methods and their applicable positions and conditions in recommender systems. It seeks to provide empirical evidence for exposure policy optimization in recommender systems.
+
+\section{Preliminary approach}
+
+We define the treatment as a vector of category exposure proportions in each user's Top-N recommendation list. The outcome is user feedback, measured primarily by click-through rate (CTR).
+
+\textbf{Policy performance under exposure selection bias} \quad We will start with real recommendation data and construct a semi-synthetic evaluation setting. User-item feedback will be retained from the real data, while exposure assignments will be generated through controllable mechanisms. Specifically, the probability of exposing an item will depend on the user's historical preference for its category and the item's popularity. By adjusting the influence of these two factors, environments with different levels of exposure bias will be created. We will then compare traditional recommendation methods with causal methods, including UpLiftRec, MDP\textsuperscript{2} Forest and so on, to examine whether and to what extent causal methods outperform traditional methods as exposure bias increases. Policy value, measured by the expected user feedback under a given exposure policy, will serve as the primary evaluation metric.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{preliminary_approach.png}
+  \caption{Preliminary approach}
+  \label{fig:preliminary}
+\end{figure}
+
+\textbf{Compatibility across recommendation stages} \quad We will apply each causal method at three stages of the recommendation pipeline: retrieval, ranking, and reranking. The treatment will remain the category exposure proportion vector in the final Top-N list. We will adapt the implementation of each causal method to the decision made at each stage and compare its contribution to the final recommendation performance. Other pipeline components and recommendation constraints will remain fixed during each comparison. The policy value gain over the corresponding baseline will measure the effectiveness of each method at different stages.
+
+Given that different causal methods may exhibit a similar pattern of compatibility across recommendation stages, e.g., they all achieve their greatest gains at the reranking stage while offering more limited improvements at retrieval and ranking, their compatibility with different algorithms will be further investigated. We will combine the exposure targets learned by causal methods with these algorithms and compare the resulting policy values. This will help identify which combinations of causal methods and algorithms produce the best recommendation outcomes.
+
+\section{Research plan}
+
+\subsection{Literature}
+We will review two closely related branches, focusing on four core papers and a common decision problem: optimizing the category exposure-share vector in a Top-$N$ recommendation list.
+For \emph{causal recommendation and category-level exposure allocation}, MDP$^2$ Forest \citep{yu2022mdp2} directly learns constrained exposure policies, while UpliftRec \citep{chen2024upliftrec} estimates category-level dose-response curves using propensity weighting before optimizing category quotas.
+For \emph{causal policy optimization applicable to multi-dimensional exposure allocation}, OCMD \citep{bertsimas2018ocmd} supports continuous multi-dimensional decisions and combines outcome regression with uncertainty-penalized optimization. Kallus and Zhou \citep{kallus2018continuous} provide kernel-based off-policy evaluation for continuous treatments, although their original approach requires extension to our multi-dimensional category-share constraint.
+We will compare the causal estimands, identification assumptions, treatment-space compatibility, estimation and optimization procedures, and likely failure cases. MDP$^2$ Forest, UpliftRec, and OCMD are the primary methods to implement; kernel-based evaluation serves as an optional methodological reference.
+
+\subsection{Real data}
+
+Our study will prioritize publicly available recommendation data. \emph{KuaiRec} \citep{gao2022kuairec} is the primary candidate: its high-coverage user--video feedback matrix, video categories, and user features support controlled candidate-list construction and evaluation under a fixed user--item response approximation. We will define a fixed set of mutually exclusive categories and construct category-share treatments from Top-$N$ lists. KuaiRec's watch feedback can be converted into an engagement indicator, but must not be mislabeled as observed CTR. \emph{MIND-small} \citep{wu2020mind} is a complementary choice because its impression logs, news categories, and click labels allow us to compute observed category shares and CTR directly. \emph{KuaiRand-Pure} \citep{gao2022kuairand} provides normal and randomly exposed item logs for supplementary analysis of exposure selection bias, subject to category-annotation matching.
+
+The datasets are publicly listed; download and preprocessing remain to be completed. We will compare common recommendation baselines with MDP$^2$ Forest, UpliftRec, and OCMD using aligned candidate sets and evaluation protocols. Where feasible, we will build a simplified retrieval--ranking--reranking pipeline, apply each method's exposure target at one stage at a time while keeping other stages fixed, and compare target versus achieved final Top-$N$ category shares and final-list feedback. Logged feedback does not reveal the counterfactual CTR of arbitrary category mixes; hence we will distinguish observed or model-based offline performance from causally identified policy value.
+
+\subsection{Simulation}
+
+We will combine real user-item interaction data with controllable exposure assignment mechanisms. The original feedback will be retained, while exposure logs will be generated through a two-stage sampling process based on users' historical category preferences and category- and item-level popularity.
+
+Historical category preference and item popularity are defined as:
+
+\begin{equation}
+h_{u,c}
+=
+\frac{N_{u,c}^{\mathrm{hist}}}{N_u^{\mathrm{hist}}},
+\qquad
+q_i = \log(1+N_i^{\mathrm{hist}}).
+\end{equation}
+
+Here, $N_{u,c}^{\mathrm{hist}}$ and $N_u^{\mathrm{hist}}$ denote the numbers of historical interactions of user $u$ within category $c$ and across all categories, respectively, while $N_i^{\mathrm{hist}}$ is the total number of historical interactions received by item $i$. Category popularity is defined as $g_c=\log(1+\sum_{i\in\mathcal{I}_c}N_i^{\mathrm{hist}})$, where $\mathcal{I}_c$ is the set of items in category $c$. All statistics are calculated using training-period data only.
+
+The exposure assignment process has two stages. First, expected category exposure proportions are determined by user preferences and category popularity, and a user-specific exposure vector is sampled:
+
+\begin{equation}
+\boldsymbol{\pi}_u
+=
+\operatorname{softmax}
+(\lambda_h\mathbf{h}_u+\lambda_g\mathbf{g}),
+\qquad
+\boldsymbol{\theta}_u
+\sim
+\operatorname{Dirichlet}(\kappa\boldsymbol{\pi}_u).
+\end{equation}
+
+Here, $\mathbf{h}_u=(h_{u,c})_{c\in\mathcal{C}}$, $\mathbf{g}=(g_c)_{c\in\mathcal{C}}$, and $\boldsymbol{\pi}_u$ represents the expected category exposure proportions. The parameters $\lambda_h$ and $\lambda_g$ control the influence of user preferences and category popularity, while $\kappa$ controls the concentration of sampled proportions around their expected values. The sampled proportions are converted into integer category quotas that sum to $N$.
+
+Second, items are selected within each category according to their popularity:
+
+
+\begin{equation}
+P(I=i\mid C=c)
+=
+\frac{\exp(\lambda_q q_i)}
+{\sum_{j\in\mathcal{I}_c}\exp(\lambda_q q_j)},
+\end{equation}
+
+where $\lambda_q$ controls the influence of item popularity. Items are sampled without replacement, with probabilities renormalized after each selection. The resulting Top-N list defines the treatment through its realized category exposure proportions.
+
+Different exposure bias levels are generated by varying $\lambda_h$, $\lambda_g$, and $\lambda_q$. Setting all three to zero produces uniform expected exposure across categories and uniform item selection within each category. Increasing $\lambda_h$ introduces preference-driven bias, while increasing $\lambda_g$ and $\lambda_q$ adds category- and item-popularity effects. The concentration parameter $\kappa$ remains fixed across settings.
+
+The generated exposure logs are paired with real user-item feedback to compare traditional and causal recommendation methods as exposure selection bias increases.
+
+\section{Division of Work}
+
+\begin{itemize}
+    \item \textbf{Hanchen Xu:} Conduct further literature reviews on related causal policy learning methods; study the UpliftRec framework in depth and reproduce its implementation.
+
+    \item \textbf{Yichi Zhang:} Conduct further literature reviews on related causal policy learning methods; study the MDP$^2$ Forest framework in depth and reproduce its implementation.
+
+    \item \textbf{Yiyao Wang:} Prepare the experimental datasets, including the real-world KuaiRec dataset and simulated data with varying exposure proportions. Develop a consistent experimental framework to ensure fair comparisons across different methods, and implement the Top-K ranking baseline based on predicted scores.
+\end{itemize}
+
+All team members will jointly conduct the subsequent experiments, analyze the results, and contribute to the writing of the final paper.
+
+
+{
+\small
+\begin{thebibliography}{9}
+
+\bibitem[Chen et~al.(2024)]{chen2024upliftrec}
+Chen, J., Wang, W., Gao, C., Wu, P., Wei, J., \& Hua, Q. (2024).
+Treatment effect estimation for user interest exploration on recommender systems.
+In \textit{Proceedings of the 47th International ACM SIGIR Conference on Research and Development in Information Retrieval}, Washington, DC, USA.
+
+\bibitem[Xu et~al.(2023)]{xu2023causal}
+Xu, S., Ji, J., Li, Y., Ge, Y., Tan, J., \& Zhang, Y. (2023).
+Causal inference for recommendation: Foundations, methods and applications.
+\textit{arXiv preprint arXiv:2301.04016}.
+
+\bibitem[Yu et~al.(2022)]{yu2022mdp2}
+Yu, S., Liu, Z., Wan, S., Zheng, J., Li, Z., \& Zhou, F. (2022).
+{MDP$^{2}$} Forest: A constrained continuous multi-dimensional policy optimization approach for short-video recommendation.
+In \textit{Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining}, Washington, DC, USA.
+
+\bibitem[Bertsimas and McCord(2018)]{bertsimas2018ocmd}
+Bertsimas, D. and McCord, C. (2018).
+Optimization over continuous and multi-dimensional decisions with observational data.
+\textit{Advances in Neural Information Processing Systems}, 31.
+
+\bibitem[Kallus and Zhou(2018)]{kallus2018continuous}
+Kallus, N. and Zhou, A. (2018).
+Policy evaluation and optimization with continuous treatments.
+\textit{Proceedings of AISTATS}, PMLR 84, 1243--1251.
+
+\bibitem[Gao et~al.(2022a)]{gao2022kuairec}
+Gao, C. et al. (2022).
+KuaiRec: A fully-observed dataset and insights for evaluating recommender systems.
+\textit{Proceedings of CIKM}, 540--550.
+
+\bibitem[Gao et~al.(2022b)]{gao2022kuairand}
+Gao, C. et al. (2022).
+KuaiRand: An unbiased sequential recommendation dataset with randomly exposed videos.
+\textit{Proceedings of CIKM}, 3953--3957.
+
+\bibitem[Wu et~al.(2020)]{wu2020mind}
+Wu, F. et al. (2020).
+MIND: A large-scale dataset for news recommendation.
+\textit{Proceedings of ACL}, 3597--3606.
+
+\end{thebibliography}
+}
+
+\end{document}

@@ -1,0 +1,18 @@
+\begin{block}{\study{2}Which scoring models benefit most?}
+  \posterbold{SASRec and Caser account for almost all of EHG's gain.} Across the other six, its average change is $-0.019$ with a 95\% interval of $[-0.107,+0.074]$ in the units below.
+  \chart{backends}
+  \smallnote{Changes are relative to the same model's original top ten. The lines show 95\% paired bootstrap intervals from 2,000 user resamples, holding the logs fixed.}
+\end{block}
+
+\begin{block}{Does stronger exposure bias change the gain?}
+  \chart{seeds}
+  \smallnote{Gray lines track individual logging seeds across policies. Green shows the mean across five seeds.}
+  EHG improves mean NDCG@10 across eight models in all 15 settings. The largest gain switches between policies across seeds. When we resample users and seeds together, the difference between the uniform and popularity-weighted policies remains uncertain.
+\end{block}
+
+\begin{block}{Tied scores change the comparison}
+  SASRec and Caser assign a score of 0.5 to every unseen video. In \posterbold{23.1\%} of their test rankings, two unseen videos tie at ranks ten and eleven.
+  \chart{ties}
+  \smallnote{We break ties in the original scores by video ID or at random. We average 20 random orders, keep the validation weights fixed and compare each method with its matching baseline.}
+  \posterbold{Check ties before attributing a gain to reranking.} Random tie-breaking reduces EHG's average gain and reverses MTEF's. Offline replay cannot establish how users would respond to a different feed.
+\end{block}

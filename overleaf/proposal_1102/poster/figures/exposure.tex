@@ -1,0 +1,26 @@
+% Counts per 100 displays. Cutoffs from Section 5.2 of the project report.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\figurelabel,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (23,9.00);
+  \foreach \x/\titletext/\col/\aa/\bb in {4.12/Familiar categories/tsinghua/Top 3/Top 5,13.97/Popular videos/bid/Top 10\%/Top 20\%}{
+    \fill[\col!8] (\x,7.85) rectangle ++(9.03,1.05);
+    \node[font=\chartfont\bfseries,text=\col] at (\x+4.515,8.37){\titletext};
+    \draw[fill=white,draw=\col,line width=1.6pt] (\x+1.06,7.27) circle (.149);
+    \node[anchor=west] at (\x+1.41,7.27){\aa};
+    \fill[\col] (\x+5.03,7.27) circle (.158);
+    \node[anchor=west] at (\x+5.38,7.27){\bb};}
+  \foreach \i/\lbl in {0/Uniform,1/Preference,2/Pref. + pop.}{
+    \node[anchor=west,font=\figurelabel\bfseries] at (0,5.98-2.18*\i){\lbl};}
+  \foreach \j in {0,...,4}{
+    \foreach \x/\unit in {4.50/15,14.41/3}{
+      \draw[softgrid,dashed,line width=.75pt] (\x+1.98*\j,.76)--++(0,5.86);
+      \node[font=\tickfont] at (\x+1.98*\j,.35){\pgfmathparse{\j*\unit}\pgfmathprintnumber{\pgfmathresult}};}}
+  \newcommand{\rangeplot}[6]{%
+    \draw[#5!67,line width=2.8pt] (#1,#3)--(#2,#3);
+    \draw[fill=white,draw=#5,line width=1.7pt] (#1,#3) circle (.16);
+    \fill[#5] (#2,#3) circle (.17);
+    \node[font=\tickfont,fill=white,inner sep=.55pt] at (#1,#3-.52){#6};
+    \node[font=\figurelabel\bfseries,text=#5,fill=white,inner sep=.55pt] at (#2,#3+.53){#4};}
+  \foreach \i/\a/\b/\c/\d in {0/20.0/32.5/1.35/4.45,1/27.6/41.1/1.39/4.46,2/42.1/59.0/3.07/9.03}{
+    \rangeplot{4.50+.132*\a}{4.50+.132*\b}{5.98-2.18*\i}{\b}{tsinghua}{\a}
+    \rangeplot{14.41+.66*\c}{14.41+.66*\d}{5.98-2.18*\i}{\d}{bid}{\c}}
+\end{tikzpicture}

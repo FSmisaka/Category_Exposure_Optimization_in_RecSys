@@ -1,0 +1,29 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\chartfont,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (26.2,13.66);
+  \fill[lavenderwash] (0,12.41) rectangle (26.2,13.57);
+  \node[anchor=west,font=\chartfont\bfseries] at (.14,12.99){Model};
+  \node[font=\chartfont\bfseries] at (11.76,12.99){Change in NDCG@10 $\times$ 1,000};
+  \fill[tsinghua] (19.25,12.98) circle (.15);
+  \node[text=tsinghua,font=\chartfont\bfseries] at (20.96,12.99){MTEF};
+  \fill[bid] (23.19,12.81) rectangle ++(.33,.33);
+  \node[text=bid,font=\chartfont\bfseries] at (24.73,12.99){EHG};
+  \fill[mist] (0,1.01) rectangle (26.20,3.83);
+  \foreach \t in {0,1,...,6}{
+    \draw[softgrid,dashed] (5.87+1.94*\t,1.02)--++(0,11.32);
+    \node[font=\figurelabel] at (5.87+1.94*\t,.48){\t};}
+  \draw[stone,line width=1.1pt] (5.87,1.03)--(5.87,12.35);
+  \foreach \r in {1,...,7}{\draw[softgrid!70,line width=.55pt] (0,12.35-1.415*\r)--(26.2,12.35-1.415*\r);}
+  \draw[axisgray!80,line width=.95pt] (0,1.03)--(26.2,1.03);
+  \newcommand{\backendrow}[8]{%
+    \pgfmathsetmacro{\yy}{11.648-1.415*#1}
+    \node[anchor=west,text=black,font=\figurelabel\bfseries] at (.14,\yy){#2};
+    \foreach \ink/\low/\high/\offset in {tsinghua/#4/#5/0.268,bid/#7/#8/-0.268}{
+      \draw[\ink,line width=1.6pt] ({5.87+1.94*(\low)},\yy+\offset)--({5.87+1.94*(\high)},\yy+\offset);
+      \foreach \endpt in {\low,\high}
+        \draw[\ink,line width=1.35pt] ({5.87+1.94*(\endpt)},\yy+\offset-.111)--++(0,.222);}
+    \fill[tsinghua] ({5.87+1.94*(#3)},\yy+.268) circle (.137);
+    \fill[bid] ({5.87+1.94*(#6)-.133},\yy-.401) rectangle ++(.266,.266);
+    \node[text=tsinghua,font=\chartfont\bfseries] at (20.68,\yy){\signedvalue{#3}};
+    \node[text=bid,font=\chartfont\bfseries] at (24.40,\yy){\signedvalue{#6}};}
+  \backenddata
+\end{tikzpicture}

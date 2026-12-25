@@ -1,0 +1,22 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\keyfont,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (28.30,7.99);
+  \foreach \x/\metric in {5.59/Recall@10,17.10/NDCG@10}{
+    \fill[lavenderwash] (\x,6.74) rectangle ++(11.20,1.12);
+    \node[text=violet] at (\x+5.60,7.30){\metric};
+    \node at (\x+1.84,6.08){Base};
+    \node[text=tsinghua] at (\x+5.60,6.08){MTEF};
+    \node[text=bid] at (\x+9.36,6.08){EHG};}
+  \node[anchor=west] at (.12,6.08){Logging policy};
+  \draw[axisgray,line width=1.1pt] (0,5.52)--(28.3,5.52);
+  \fill[mist] (0,.24) rectangle (28.30,1.56);
+  \draw[axisgray!55,line width=1pt] (0,1.56)--(28.30,1.56);
+  \draw[axisgray,line width=1.1pt] (0,.24)--(28.30,.24);
+  \draw[softgrid] (16.947,.24)--(16.947,6.64);
+  \newcommand{\scoreline}[8]{%
+    \pgfmathsetmacro{\yy}{4.86-1.32*#1}
+    \node[anchor=west,font=\chartfont\bfseries,text=black] at (.12,\yy){#2};
+    \foreach \x/\val in {7.43/#3,18.94/#6}{\node[font=\chartfont] at (\x,\yy){\val};}
+    \foreach \x/\val in {11.19/#4,22.70/#7}{\node[text=tsinghua,font=\chartfont] at (\x,\yy){\val};}
+    \foreach \x/\val in {14.95/#5,26.46/#8}{\node[text=bid,font=\chartfont\bfseries] at (\x,\yy){\val};}}
+  \scoredata
+\end{tikzpicture}
