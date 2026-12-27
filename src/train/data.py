@@ -1,6 +1,5 @@
 """Logged candidate lists, train-only vocabularies, and chronological histories."""
 
-import json
 from dataclasses import dataclass
 
 import numpy as np
@@ -11,40 +10,6 @@ import torch
 FIELDS = ("user_id", "video_id", "category_id")
 SLATE_TIME = "slate_timestamp_ms"
 EVENT_TIME = "timestamp_ms"
-COLUMNS = (*FIELDS, "slate_id", "position", SLATE_TIME, EVENT_TIME, "reward")
-
-
-class LoggedSplits:
-    def __init__(self, folder):
-        self.folder = folder
-        self.metadata = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
-        manifest = json.loads((folder / "split_metadata.json").read_text(encoding="utf-8"))
-        self.build_id = self.metadata["build_id"]
-        self.width = self.metadata["top_n"]
-        if manifest["source_build_id"] != self.build_id:
-            raise ValueError(f"{folder}: rerun the data split for the current build")
-        self.counts = manifest["splits"]
-
-    def read(self, split):
-        path = self.folder / f"{split}.csv.gz"
-        frame = pd.read_csv(path, usecols=COLUMNS, dtype={"category_id": str})
-        frame.sort_values(["slate_id", "position"], inplace=True, ignore_index=True)
-        if frame.empty or len(frame) != self.counts[split] or len(frame) % self.width:
-            raise ValueError(f"{path}: unexpected number of rows")
-        # Fixed-width batches come directly from build.py's complete slates.
-        for field in ("slate_id", "user_id", SLATE_TIME):
-            blocks = frame[field].to_numpy().reshape(-1, self.width)
-            if not (blocks == blocks[:, :1]).all():
-                raise ValueError(f"{path}: inconsistent {field} within a slate")
-        slate_ids = frame["slate_id"].to_numpy()[::self.width]
-        positions = frame["position"].to_numpy().reshape(-1, self.width)
-        if len(np.unique(slate_ids)) != len(slate_ids) or not (
-            positions == np.arange(1, self.width + 1)
-        ).all():
-            raise ValueError(f"{path}: duplicate slates or inconsistent positions")
-        if not frame["reward"].isin([0, 1]).all():
-            raise ValueError(f"{path}: reward must be binary")
-        return frame
 
 
 def fit_vocab(train):

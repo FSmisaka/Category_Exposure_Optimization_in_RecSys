@@ -4,3 +4,6 @@ scipy==1.13.1
 torch==2.14.0
 matplotlib==3.9.2
 scikit-learn==1.5.2
+joblib==1.5.3
+threadpoolctl==3.6.0
+pyparsing==3.2.3

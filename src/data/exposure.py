@@ -1,4 +1,4 @@
-"""Two-stage exposure assignment from proposal §4.3."""
+"""Table 1 and Appendix A.3: allocate ten seats, then sample videos without replacement."""
 
 from dataclasses import dataclass
 

@@ -14,7 +14,8 @@ from src.models.mdp2 import AuthorTree, fit_forest, verify_source
 from src.models.mdp2.adapter import policy_matrix
 from src.models.mdp2.forest import seeds_for
 
-SOURCE = os.getenv("MDP2_SOURCE_DIR")
+LOCAL = Path(__file__).resolve().parents[1] / "data/mdpp"
+SOURCE = os.getenv("MDP2_SOURCE_DIR") or (str(LOCAL) if (LOCAL / "CTL").is_dir() else None)
 
 
 class PolicyTests(unittest.TestCase):
