@@ -1,0 +1,15 @@
+{
+  "train_pairs": 10300969,
+  "cutoff_ms": 1596278147457,
+  "source": {
+    "big_matrix.csv": "4ee1a72ff9ce4e86ef50525da9dfd7aefcefa717b37c9d570010f689c42f4ef9",
+    "small_matrix.csv": "6b601cd38b2600d8734b4aede309ad73d1e201fdc4bd76d4bc7d2534793d7d15",
+    "item_categories.csv": "b8b8330387cd69659ff6b35b9b69bb35303196a5264d5d7743e92ae8e19cd15e"
+  },
+  "prepared": "a0dc122a0e50fc5ceb749c4cb0256a2a2515b49f581bae97a2bd61489e516198",
+  "files": {
+    "big.npz": "36c66fc50c8286e6b8234b6add0f2cc56738d2631a854ca6c233d5614235df1e",
+    "small.npz": "819edf69258102a65ba09900be82698beab59aa63f720ef98b1f9a8317712eb2",
+    "item_categories.csv": "b8b8330387cd69659ff6b35b9b69bb35303196a5264d5d7743e92ae8e19cd15e"
+  }
+}
