@@ -1,11 +1,17 @@
-\newcommand{\backendresults}{%
-\begin{block}{Where do the gains come from?}
-  \posterbold{SASRec and Caser account for 88\% of FC's NDCG gain.} They start with lower scores and lack explicit category inputs.
-  \chart{backends}
-  \smallnote{NDCG@10 $\times 1{,}000$. Gains average three policies and five seeds. Bold marks the leader.}
+% The three short explanations share a left column below panels A and B.
+\newcommand{\mixnote}[2]{%
+  \par\noindent\makebox[41mm][l]{\posterbold{#1}}%
+  \parbox[t]{\dimexpr\linewidth-41mm\relax}{\raggedright #2}\par}
 
-  \posterbold{Item cold start.} With a time split, 78.57\% of test candidates were unseen in training. MeanShare led narrowly. Training volume and pool sizes also changed.
-  \chart{cold}
+\newcommand{\backendresults}{%
+\begin{block}{The MDP$^2$ lead over UpliftRec shrinks as exposure bias grows}
+  \chart{backends}
+  \smallnote{We average NDCG@10 (×1,000) over five seeds per backend before comparing methods.}
+  \vspace{1.4mm}
+  \mixnote{Intuition}{With fewer mixes to compare, it's harder to tell which works best.}
+  \mixnote{Theory}{UpliftRec evaluates one group at a time, while MDP$^2$ learns the mix across all groups and may need more variety.}
+  \vspace{2.2mm}
+  \mixnote{Experiment}{We saw \point{31.8\%} fewer distinct mixes and \point{11.3\%} fewer distinct slot counts per group, but our controlled test found no clear effect on the lead.}
 \end{block}%
 }
 

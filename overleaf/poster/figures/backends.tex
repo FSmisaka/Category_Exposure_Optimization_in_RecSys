@@ -1,25 +1,49 @@
-\begin{tikzpicture}[x=1cm,y=.84cm,font=\chartfont,text=axisgray,inner sep=0pt]
-  \path[use as bounding box] (0,0) rectangle (26.2,10.60);
-  \fill[lavenderwash] (0,9.32) rectangle (12.57,10.49);
-  \fill[tsinghua!9] (12.66,9.32) rectangle (19.34,10.49);
-  \fill[mist] (19.43,9.32) rectangle (26.2,10.49);
-  \node[anchor=west,font=\chartfont\bfseries] at (.13,9.90){Backend};
-  \node[font=\chartfont\bfseries] at (6.63,9.90){Base};
-  \node[font=\figurelabel\bfseries] at (10.51,9.9){$\Delta$ MeanShare};
-  \foreach \x/\lab/\col in {14.35/MTEF/tsinghua,17.70/EHG/tsinghua,21.05/NL/bid,24.48/FC/bid}
-    \node[font=\chartfont\bfseries,text=\col] at (\x,9.90){$\Delta$ \lab};
-  \fill[mist] (0,.2) rectangle (26.2,2.47);
-  \foreach \r in {1,...,7}{\draw[softgrid!85,line width=.56pt] (0,9.25-1.13*\r)--(26.2,9.25-1.13*\r);}
-  \draw[axisgray,line width=.85pt] (0,9.25)--(26.2,9.25) (0,.2)--(26.2,.2);
-  \newcommand{\backendrow}[9]{%
-    \pgfmathsetmacro{\yy}{8.685-1.13*#1}
-    \node[anchor=west,text=black,font=\chartfont\bfseries] at (.13,\yy){#2};
-    \node at (6.63,\yy){#3};
-    \foreach \idx/\x/\val in {0/10.51/#9,1/14.35/#4,2/17.70/#5,3/21.05/#6,4/24.48/#7}{
-      \ifnum\idx=#8\relax
-       \node[text=bid,font=\chartfont\bfseries] at (\x,\yy){\expandafter\signedvalue\expandafter{\val}};
-      \else
-       \node at (\x,\yy){\expandafter\signedvalue\expandafter{\val}};
-      \fi}}
-  \backenddata
+% Training policies in the same order as the results table. Each panel uses
+% NDCG@10 x 1,000 averaged over the same five seeds per backend and method.
+% A counts backends with min(FC, NL) > max(MTEF, EHG).
+% B takes the median of eight paired backend differences per comparison.
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\chartfont,text=axisgray,inner sep=0pt]
+ \path[use as bounding box] (0,0) rectangle (262,100.8);
+ \newcommand{\panelname}[3]{%
+   \fill[tsinghua] (0,#1-3.45) rectangle ++(7,6.9);
+   \boldtxt[center]{3.5}{#1}{17}{white}{#2}
+   \boldtxt{10}{#1}{19}{black}{#3}}
+ \panelname{5.5}{A}{Backends where FC and NL each beat both MTEF and EHG}
+ \foreach \x/\policy/\wins in {0/Uniform/8,88/Preference/6,176/{Pref. + pop.}/4}{
+  \begin{scope}[shift={(\x,0)}]
+   \fill[lavenderwash] (0,11.5) rectangle (86,21.5);
+   \boldtxt[center]{43}{16.5}{17}{violet}{\policy}
+   \foreach \j in {1,...,8}{
+     \ifnum\j>\wins\relax\def\col{softgrid}\else\def\col{bid}\fi
+     \fill[\col] (1.3+7.9*\j-7.9,24.6) rectangle ++(6.65,6.65);}
+   \node[text=bid,font=\largekey] at (75,27.925){\wins/8};
+  \end{scope}}
+ \panelname{38.1}{B}{Median lead across eight backends}
+ \foreach \x/\method/\col in {210/FC/bid,237/NL/tsinghua}{
+   \fill[\col] (\x,35.85) rectangle ++(7,4.5);
+   \boldtxt{\x+9}{38.1}{17}{\col}{\method}}
+ \fill[lavenderwash] (0,43.8) rectangle (104,53.8);
+ \fill[axisgray!5] (105,43.8) rectangle (157,53.8);
+ \fill[lavenderwash] (158,43.8) rectangle (262,53.8);
+ \boldtxt[center]{52}{48.8}{17}{violet}{MDP$^2$ − MTEF}
+ \boldtxt[center]{131}{48.8}{17}{axisgray}{Exposure}
+ \boldtxt[center]{210}{48.8}{17}{violet}{MDP$^2$ − EHG}
+
+ \foreach \y in {69.4,85.0}{
+   \draw[softgrid,line width=.65pt] (0,\y)--(262,\y);}
+ % Exposure, FC - MTEF, FC - EHG, NL - MTEF, NL - EHG.
+ \foreach \i/\policy/\fl/\fr/\nl/\nr in {
+     0/Uniform/2.462/2.421/1.946/1.905,
+     1/Preference/0.480/0.560/0.826/0.888,
+     2/{Pref. + pop.}/0.095/0.316/0.134/0.214}{
+   \begin{scope}[shift={(0,{61.6+\i*15.6})}]
+    \boldtxt[center]{131}{0}{17}{black}{\policy}
+    \foreach \off/\col/\gapL/\gapR in {-3.22/bid/\fl/\fr,3.22/tsinghua/\nl/\nr}{
+      \fill[\col] (104,\off-2.32) rectangle ++(-31.5*\gapL,4.64);
+      \fill[\col] (158,\off-2.32) rectangle ++(31.5*\gapR,4.64);
+      \node[anchor=east,font=\chartfont\bfseries,text=\col,fill=white,inner sep=.6pt] at (104-31.5*\gapL-2,\off){+\gapL};
+      \node[anchor=west,font=\chartfont\bfseries,text=\col,fill=white,inner sep=.6pt] at (158+31.5*\gapR+2,\off){+\gapR};
+    }
+   \end{scope}}
+ \draw[axisgray,line width=.8pt] (104,55.1)--(104,99.6) (158,55.1)--(158,99.6);
 \end{tikzpicture}

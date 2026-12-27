@@ -15,8 +15,14 @@
 % Fonts
 % ====================
 
-\newfontfamily\Raleway{Raleway}[Extension=.otf,UprightFont=*-Regular,
-  ItalicFont=*-RegularItalic,BoldFont=*-Bold,BoldItalicFont=*-BoldItalic,Ligatures=TeX]
+% TeX Live distributions use two spellings for the same Raleway italic files.
+\IfFileExists{Raleway-RegularItalic.otf}{%
+  \newfontfamily\Raleway{Raleway}[Extension=.otf,UprightFont=*-Regular,
+    ItalicFont=*-RegularItalic,BoldFont=*-Bold,BoldItalicFont=*-BoldItalic,Ligatures=TeX]
+}{%
+  \newfontfamily\Raleway{Raleway}[Extension=.otf,UprightFont=*-Regular,
+    ItalicFont=*-Regular-Italic,BoldFont=*-Bold,BoldItalicFont=*-Bold-Italic,Ligatures=TeX]
+}
 \newfontfamily\Lato{Lato}[Extension=.ttf,UprightFont=*-Regular,
   ItalicFont=*-Italic,BoldFont=*-Bold,BoldItalicFont=*-BoldItalic,Ligatures=TeX]
 
