@@ -43,3 +43,6 @@ venv/
 /results/
 /figures/
 /docs/
+!/data/demo/
+!/data/demo/**
+/outputs/

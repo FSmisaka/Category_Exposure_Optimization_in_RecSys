@@ -1,7 +1,5 @@
 """Estimate local group responses from displayed training slates and rerank a shared pool."""
 
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from scipy import sparse
@@ -9,26 +7,23 @@ from scipy.cluster.hierarchy import cut_tree, linkage
 from scipy.spatial import cKDTree
 
 from src.config.UpliftRec import RESPONSE_GROUPS
-from src.train.data import LoggedSplits
 
 
-def history_groups(folder):
-    """Cluster by correlation of pre-replay exposure shares across users."""
-    catalog = pd.read_csv(folder / "categories.csv", dtype={"category_id": str})
-    active = np.asarray(sparse.load_npz(folder / "interaction_counts.npz").sum(axis=1)).ravel() > 0
-    features = sparse.load_npz(folder / "category_preferences.npz").toarray()[active].T
+def cluster_profiles(preferences, categories, counts):
+    """Cluster categories using only users with recorded history."""
+    features = preferences.T.copy()
     features -= features.mean(axis=1, keepdims=True)
     norms = np.linalg.norm(features, axis=1)
     available = norms > 1e-12
     if available.sum() < RESPONSE_GROUPS:
         raise ValueError("Too few categories with varying prehistory to form the response groups")
-    groups = np.zeros(len(catalog), dtype=int)
+    groups = np.zeros(len(categories), dtype=int)
     groups[available] = cut_tree(linkage(features[available] / norms[available, None],
                                          method="ward"), n_clusters=[RESPONSE_GROUPS]).ravel()
     # A category with no varying historical signal has no correlation estimate.
-    mass = np.bincount(groups[available], weights=catalog.history_count[available])
+    mass = np.bincount(groups[available], weights=np.asarray(counts)[available])
     groups[~available] = np.argmax(mass)
-    return dict(zip(catalog.category_id, groups.tolist()))
+    return dict(zip(categories, groups.tolist()))
 
 
 def _positive_int(value, name):
@@ -84,28 +79,18 @@ class UpliftRec:
         self._min_slates = min_slates
 
     @classmethod
-    def fit(cls, folder, *, response_neighbors=30, propensity_neighbors=50,
-            propensity_floor=0.01, min_slates=5, category_groups=None):
-        """Read only train.csv.gz, split metadata and pre-replay features.
-
-        Neighbors are training users. Each observed slate contributes one
-        category response per displayed category. min_slates is the minimum
-        raw number of neighboring slates at a positive dose, before weighting.
-        Optional category_groups maps the original IDs to response groups.
-        User profiles and neighbors always retain their original resolution.
-        """
+    def fit_log(cls, train, width, catalog, preferences, *, response_neighbors=30,
+                propensity_neighbors=50, propensity_floor=.01, min_slates=5, category_groups=None):
+        """Fit from exposures only. Neighbor profiles retain the original category resolution."""
         for name, value in (("response_neighbors", response_neighbors),
                             ("propensity_neighbors", propensity_neighbors), ("min_slates", min_slates)):
             _positive_int(value, name)
         if not 0 < propensity_floor <= 1:
             raise ValueError("propensity_floor must be in (0, 1]")
-        folder = Path(folder)
-        logged = LoggedSplits(folder)
-        train = logged.read("train")
-        users = pd.Index(pd.read_csv(folder / "users.csv")["user_id"])
-        categories = pd.Index(pd.read_csv(folder / "categories.csv", dtype=str)["category_id"])
-        items = pd.read_csv(folder / "items.csv", dtype={"category_id": str}).set_index("video_id")
-        profiles = sparse.load_npz(folder / "category_preferences.npz").toarray()
+        users, categories = preferences.index, preferences.columns
+        profiles = preferences.to_numpy()
+        items = catalog.rename("category_id").to_frame()
+        train = train[["slate_id", "user_id", "video_id", "category_id", "reward"]].copy()
         if (profiles.shape != (len(users), len(categories)) or not np.isfinite(profiles).all()
                 or not users.is_unique or not categories.is_unique or not items.index.is_unique):
             raise ValueError("Invalid profile dimensions, values or catalog identifiers")
@@ -126,13 +111,13 @@ class UpliftRec:
             raise ValueError("Duplicate video in a training slate")
         grouped = train.groupby(["user_id", "slate_id", "category_id"])["reward"].agg(
             ["size", "mean"]).reset_index()
-        exposure_counts = train.groupby("user_id").size() // logged.width
+        exposure_counts = train.groupby("user_id").size() // width
         tree = cKDTree(profiles.loc[exposure_counts.index].to_numpy())
         observations = _weighted_observations(
             grouped, exposure_counts.index.get_indexer(grouped["user_id"]),
             categories.get_indexer(grouped["category_id"]), exposure_counts.to_numpy(),
-            logged.width, len(categories), tree, propensity_neighbors, propensity_floor)
-        return cls(width=logged.width, categories=categories, items=item_groups,
+            width, len(categories), tree, propensity_neighbors, propensity_floor)
+        return cls(width=width, categories=categories, items=item_groups,
                    profiles=profiles, tree=tree, observations=observations,
                    response_neighbors=response_neighbors, min_slates=min_slates)
 
@@ -183,24 +168,7 @@ def marginal_scores(rates, seats, method):
     change = following - current
     if method == "mtef":
         return np.where(supported, change, 0.)
-    if method in ("ehg", "total"):  # Expected Hit Gain; legacy runs used "total".
+    if method == "ehg":
         first = np.nan_to_num(rates[..., 1], nan=0.)
         return np.where(supported, following + seats * change, first)
     raise ValueError(f"Unknown reranker: {method}")
-
-
-def reranked_positions(probabilities, groups, rates, method, weights):
-    """Yield top-k positions in baseline order. Inputs contain no validation/test labels.
-
-    Each row is one pool sorted stably by decreasing backend probability, with
-    padding at negative infinity. The response curves determine the slate width.
-    """
-    width = rates.shape[-1] - 1
-    base_groups = groups[:, :width]
-    seats = np.stack([(base_groups == g).sum(axis=1) for g in range(rates.shape[1])], axis=1)
-    group_bonus = marginal_scores(rates, seats, method)
-    # The bonus at padding positions is immaterial because their score is -inf.
-    item_bonus = np.take_along_axis(group_bonus, groups, axis=1)
-    for alpha in weights:
-        adjusted = probabilities + alpha * item_bonus
-        yield alpha, np.argsort(-adjusted, axis=1, kind="stable")[:, :width]

@@ -1,4 +1,4 @@
-"""Run options and publication of complete training artifacts."""
+"""Choose the training device and publish complete training artifacts atomically."""
 
 import json
 from contextlib import contextmanager
@@ -7,30 +7,10 @@ from tempfile import TemporaryDirectory
 
 import torch
 
-from src.config import MODELS
-from src.config.common import (DATASETS, DEFAULT_CHECKPOINT, DEFAULT_PROCESSED, DEFAULT_RESULTS,
-                               EXPOSURES)
-
-
-def add_run_options(parser):
-    parser.add_argument("--dataset", required=True, choices=(*DATASETS, "all"))
-    parser.add_argument("--exposure", default="all", choices=(*EXPOSURES, "all"))
-    parser.add_argument("--model", required=True, choices=(*MODELS, "all"))
-    parser.add_argument("--processed-dir", type=Path, default=Path(DEFAULT_PROCESSED))
-    parser.add_argument("--checkpoint-dir", type=Path, default=Path(DEFAULT_CHECKPOINT))
-    parser.add_argument("--results-dir", type=Path, default=Path(DEFAULT_RESULTS))
-    parser.add_argument("--device", default="cpu", choices=("auto", "cpu", "cuda", "mps"))
-
 
 def device_for(name):
-    if name == "auto":
-        name = "cuda" if torch.cuda.is_available() else (
-            "mps" if torch.backends.mps.is_available() else "cpu"
-        )
     if name == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA is unavailable")
-    if name == "mps" and not torch.backends.mps.is_available():
-        raise ValueError("MPS is unavailable")
     return torch.device(name)
 
 
