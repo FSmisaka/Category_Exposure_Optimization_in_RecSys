@@ -6,12 +6,78 @@
 \end{block}%
 }
 
+% The causal comparison and the two scoring rules share one panel.
+% All coordinates below are in mm on the original A1 page.
 \newcommand{\identification}{%
-\begin{block}{What makes the comparison causal?}
-  Sports fans may see more sports and finish more of what they see. A higher hit rate could reflect who received the list.
-  \chart{causal}
-  How would the hit rate change from $\mathbf t$ to $\mathbf t'$? Hold the viewer's history, candidate pool and rule for selecting and ordering clips fixed.
-  \smallnote{Both mixes must be possible. Given the context, no unmeasured factor should influence both the mix and the viewer's response.}
+\begin{block}{One swap, two ways to score it}
+  \par\noindent\resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[x=1mm,y=-1mm,inner sep=0pt,outer sep=0pt,
+      line cap=round,line join=round,font=\chartfont,text=ink,
+      causalpath/.style={axisgray,line width=1.35pt,-{Stealth[length=3.2mm]}},
+      flowpath/.style={line width=1.65pt,-{Stealth[length=3.4mm,width=3.2mm]}}]
+    \path[use as bounding box] (0,0) rectangle (283,98);
+    % X,A -> T, X,A -> Y, T -> Y. The path above T represents confounding.
+    \draw[causalpath,rounded corners=2.2mm] (42,11.5) -- (42,5.2) -- (241,5.2) -- (241,11.5);
+    \node[fill=white,inner xsep=3mm,font=\chartfont,text=axisgray] at (141.5,5.2)
+      {Sports fans may see more sports clips and finish a larger share.};
+    \foreach \xx/\head/\desc in {
+      0/{Context $X,\mathcal A$}/{Viewer history and pool},
+      99.5/{Treatment $\mathbf T$}/{Five group shares},
+      199/{Outcome $Y$}/{Hit rate across ten clips}}{
+      \fill[axisgray!6] (\xx,12.5) rectangle ++(84,19.5);
+      \boldtxt[center]{\xx+42}{18}{19}{ink}{\head}
+      \txt[center]{\xx+42}{26.5}{17}{axisgray}{\desc}}
+    \draw[causalpath] (85.7,22)--(97.7,22);
+    \draw[causalpath] (185.2,22)--(197.2,22);
+    \node[font=\chartfont,text=ink] at (141.5,39.4)
+      {\textbf{Effect of moving one slot from food to sports $\;(\mathbf t\!\to\!\mathbf t')$}\qquad
+      $\mathrm{E}\!\left[Y(\mathbf t')-Y(\mathbf t)\mid X,\mathcal A\right]$};
+    \draw[softgrid,line width=.9pt] (0,46.4)--(283,46.4);
+    % Both pathways use the same training slates and the same ranking rule.
+    \boldtxt[center]{20}{57.8}{18.5}{ink}{Logged lists}
+    \foreach \yy/\tiles in {
+      64/{sports,food,travel,music,pets,food,sports,travel,food,pets},
+      69/{food,pets,sports,travel,food,travel,pets,sports,music,sports},
+      74/{travel,sports,music,food,pets,pets,travel,food,music,food}}{
+      \foreach \col [count=\j from 0] in \tiles
+         {\fill[\col] (0.4+3.98*\j,\yy) rectangle ++(3.36,3.75);}}
+    \txt[center]{20}{84}{16.8}{axisgray}{Shares}
+    \txt[center]{20}{91}{16.8}{axisgray}{and hits}
+    \foreach \yy/\tone/\bg/\num/\method/\first/\operation/\detail/\branchlabel/\details in {
+      49/tsinghua/lavenderwash/1/{UpliftRec}/{One group}/{Compare hit rates}/{at 2 vs.\ 3 slots}/{MTEF}/{EHG},
+      75/bid/mist/2/{MDP$^2$ Forest}/{Whole list}/{Learn a mix}/{from list hits}/{NL or FC}/{Target $-$ original share}}{
+      \begin{scope}[shift={(0,\yy)}]
+        \fill[\bg] (54,0) rectangle (231.5,23);
+        \fill[\tone] (54,0) rectangle ++(1.5,23);
+        \fill[\tone] (62,7) circle[radius=4.25mm];
+        \boldtxt[center]{62}{7}{16.5}{white}{\num}
+        \boldtxt{68.2}{7}{18.5}{\tone}{\method}
+        \txt[center]{81.5}{16}{17.0}{ink}{\first}
+        \draw[\tone,flowpath] (108,11.5)--(114,11.5);
+        \txt[center]{138.8}{7}{17.0}{ink}{\operation}
+        \txt[center]{138.8}{16}{17.0}{ink}{\detail}
+        \draw[\tone,flowpath] (162,11.5)--(168,11.5);
+        \ifnum\num=1
+          \boldtxt{172.4}{7}{16.6}{\tone}{\branchlabel}
+          \boldtxt{172.4}{16}{16.6}{\tone}{\details}
+          \txt{189.7}{7}{15.85}{ink}{$\Delta$ hit rate}
+          \txt{189.7}{16}{15.85}{ink}{$\Delta$ expected hits}
+        \else
+          \boldtxt[center]{199.8}{7}{18.5}{\tone}{\branchlabel}
+          \txt[center]{199.8}{16}{16}{ink}{\details}
+        \fi
+      \end{scope}}
+    \draw[tsinghua,flowpath,rounded corners=1.8mm] (41,71)--(46,71)--(46,60.5)--(52.6,60.5);
+    \draw[bid,flowpath,rounded corners=1.8mm] (41,71)--(46,71)--(46,86.5)--(52.6,86.5);
+    \draw[tsinghua,flowpath,rounded corners=1.8mm] (232.5,60.5)--(237,60.5)--(237,68)--(243,68);
+    \draw[bid,flowpath,rounded corners=1.8mm] (232.5,86.5)--(237,86.5)--(237,79)--(243,79);
+    \boldtxt[center]{264}{58}{18.5}{ink}{Bonus $b_g$}
+    \txt[center]{264}{67}{17}{axisgray}{per group}
+    \node[font=\keyfont\boldmath] at (264,76) {$s_i+\alpha b_{g(i)}$};
+    \draw[causalpath] (264,82.5)--(264,87);
+    \boldtxt[center]{264}{93}{18.5}{ink}{Top 10}
+  \end{tikzpicture}}\par
+  \smallnote{\textbf{Causal assumptions.} Keep the rule for selecting and ordering clips fixed. Given the same history and pool, both mixes must be possible and no hidden factor should affect both the mix and the hit rate.}
 \end{block}%
 }
 
