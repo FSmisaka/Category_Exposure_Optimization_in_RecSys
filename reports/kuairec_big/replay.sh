@@ -5,6 +5,8 @@ repo=$(git rev-parse --show-toplevel)
 scripts="$repo/reports/kuairec_big"
 raw=$(realpath "${1:?KuaiRec 2.0 data directory required}")
 author=$(realpath "${2:?MDPP_Forest-main directory required}")
+mode=${3:-full}
+[[ "$mode" == full || "$mode" == cross-fc ]] || { echo "Use full or cross-fc" >&2; exit 2; }
 test -f "$author/CTL/CTL_MT_testFC.py"
 work="$repo/results/kuairec_big"
 mkdir -p "$work"
@@ -23,9 +25,19 @@ for seed in 42 71 103 137 211; do
     if [[ ! -e logs/$seed/manifest.json ]]; then
         python -B build_big.py --seed "$seed" --workers "$WORKERS"
     fi
-    python -B -u run_big.py --mode full --seed "$seed" --device "${DEVICE:-cuda}" \
-        --models wide_deep dcn deepfm autoint din dien sasrec caser
+    if [[ "$mode" == cross-fc ]]; then
+        python -B -u run_big.py --mode full --seed "$seed" --device "${DEVICE:-cpu}" \
+            --models sasrec caser wide_deep deepfm --methods FC \
+            --exposures preference preference-popularity --output fc_cross
+    else
+        python -B -u run_big.py --mode full --seed "$seed" --device "${DEVICE:-cuda}" \
+            --models wide_deep dcn deepfm autoint din dien sasrec caser
+    fi
 done
+if [[ "$mode" == cross-fc ]]; then
+    python -B -u cross_fc.py --fit-controls
+    exit 0
+fi
 python -B verify_all.py 42 71 103 137 211
 python -B -u uplift_big.py | tee uplift_big.log
 sha256sum up[0-9]*.csv up[0-9]*.json up_manifest.json uplift_big.log uplift_big.py > up_hashes.txt

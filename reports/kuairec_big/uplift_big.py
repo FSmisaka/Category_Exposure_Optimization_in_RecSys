@@ -47,7 +47,7 @@ def prepare(folder):
     assert np.array_equal(uid,pools['test'].user) and np.array_equal(ids,pools['test'].ids)
     print('Ready',U,C,mapping,flush=True)
 
-def run(job):
+def run(job, models=MODELS, scores_root=Path('results_big/full')):
     seed,exp=job
     start=time.time()
     try:
@@ -80,8 +80,8 @@ def run(job):
             assert np.array_equal(np.array(response.categories)[g],catalog[p.ids])
             curves[k]=(rates[np.searchsorted(ids,p.user)],g)
         print('Fitted',job,round(time.time()-start,2),flush=True)
-        for model in MODELS:
-            srcdir=Path('results_big/full')/str(seed)/exp/model
+        for model in models:
+            srcdir=scores_root/str(seed)/exp/model
             old=read(srcdir/'metrics.json')
             spec=old['spec']
             assert (spec['seed'],spec['exposure'],spec['model'],spec['mode'],spec['logs'],spec['team'],spec['small'])==(seed,exp,model,'full',log,team,small)
@@ -108,7 +108,7 @@ def run(job):
             dump(target/'metrics.json',dict(seed=seed,exposure=exp,model=model,log=log,checkpoint=old['checkpoint'],
                 scores={k:sha(srcdir/(k+'.npy')) for k in scores},rows=rows,chosen=chosen))
         print('OK',job,round(time.time()-start,2),flush=True)
-        return dict(seed=seed,exposure=exp,models=MODELS,status='ok',seconds=time.time()-start,
+        return dict(seed=seed,exposure=exp,models=models,status='ok',seconds=time.time()-start,
                     supported=float(np.isfinite(rates[:,:,1:]).mean()))
     except Exception:
         print(job,traceback.format_exc(),flush=True)

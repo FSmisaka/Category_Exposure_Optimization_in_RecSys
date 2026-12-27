@@ -1,5 +1,7 @@
 # KuaiRec Big → Small · MTEF、EHG 与 MDP² 的配对比较
 
+[FC 交叉实验](fc_cross/README.md)在四个后端上分别改变原排序和 FC 的训练日志，检验流行度偏差对重排增益的影响。
+
 这轮在 120 组已训练的后端上运行了仓库中的 MTEF 和 EHG。EHG 的 Recall 和 NDCG 平均都有提高，MTEF 的平均 NDCG 提高，平均 Recall 略降。MDP² 的 NL、FC 软重排在两项平均指标上均高于这两个方法。增益集中在少数后端，尤其是 SASRec。
 
 ## 同一测试集上的结果

@@ -1,5 +1,7 @@
 """Prepare the compact Big training source and copy only the frozen Small evaluation fields."""
 from pathlib import Path
+from io import BytesIO
+from zipfile import ZipFile
 import hashlib,json,sys
 import numpy as np
 import pandas as pd
@@ -10,6 +12,21 @@ def digest(path):
     with Path(path).open('rb') as f:
         for b in iter(lambda:f.read(2**20),b''): h.update(b)
     return h.hexdigest()
+
+
+def frozen_npz_digest(path):
+    """Check the reference ZIP host marker without modifying local training data."""
+    archive = BytesIO()
+    with ZipFile(path) as source, ZipFile(archive, 'w') as target:
+        for entry in source.infolist():
+            data = source.read(entry)
+            # The reference NPZs were written with the Windows ZIP marker.
+            entry.create_system = 0
+            with target.open(entry, 'w', force_zip64=True) as member:
+                member.write(data)
+    return hashlib.sha256(archive.getbuffer()).hexdigest()
+
+
 for name,h in ref['source'].items():
     if digest(raw/name)!=h: raise ValueError(f'Unexpected KuaiRec release: {name}')
 from shutil import copyfile
@@ -69,8 +86,11 @@ assert len(users)==1411 and split.sum()==706
 np.savez_compressed('small.npz',users=users,items=np.array(items,dtype='i4'),
                     reward=np.array(labels,dtype='i1'),split=split)
 files={name:digest(name) for name in ref['files']}
-if files != ref['files']:
-    raise ValueError('Prepared file hashes differ from the frozen inputs. Check data and compression versions.')
+for name, expected in ref['files'].items():
+    if files[name] != expected:
+        if not name.endswith('.npz') or frozen_npz_digest(name) != expected:
+            raise ValueError(f'Prepared file differs from the frozen input: {name}')
+        print(f'{name}: verified against the reference with the Windows ZIP marker')
 out=dict(train_pairs=len(u),cutoff_ms=int(cut),source=ref['source'],files=files)
 Path('sources.json').write_text(json.dumps(out,indent=2))
 print(out)
