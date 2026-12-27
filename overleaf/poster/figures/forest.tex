@@ -1,0 +1,29 @@
+% Illustrative shares for the same five groups and slot swap as in feed.tex.
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\chartfont,inner sep=0pt,text=axisgray]
+  \path[use as bounding box] (0,0) rectangle (283,93);
+  \fill[mist] (0,35.4) rectangle (283,47.5);
+  \draw[softgrid,line width=1pt] (0,11.1)--(283,11.1);
+  \boldtxt{1}{5.6}{18}{ink}{Group $g$}
+  \txt{1}{17.4}{17.8}{axisgray}{Original share $k_g/10$}
+  \txt{1}{29.0}{17.8}{axisgray}{Forest target $\widehat{t}_g$}
+  \boldtxt{1}{41.4}{17.8}{bid}{Bonus $b_g=\widehat{t}_g-k_g/10$}
+  \foreach \x/\gn/\col/\init/\tar/\b in {90/Sports/sports/20/30/{+0.10},132/Food/food/30/20/{−0.10},174/Travel/travel/20/20/0,216/Pets/pets/20/20/0,258/Music/music/10/10/0}{
+    \node[font=\keyfont,text=ink] at (\x,5.6){\gn};
+    \fill[\col] (\x-14.8,5.6) circle[radius=1.85mm];
+    \node at (\x,17.4){\init\%};
+    \node at (\x,29){\tar\%};
+    \ifnum\init=\tar
+     \node at (\x,41.4){\b};
+    \else
+     \node[font=\keyfont,text=bid] at (\x,41.4){\b};
+    \fi}
+  % Compare the two forest splitting criteria under the same target-share rule.
+  \foreach \xx/\labeltext/\firstline/\secondline in {
+    0/NL/{Favor thresholds with a large gap in}/{cumulative list outcomes.},
+    143.6/FC/{Penalize gaps that change on}/{an internal validation split.}}{
+    \fill[bid!6] (\xx,52.5) rectangle ++(139.4,39.5);
+    \fill[bid] (\xx,52.5) rectangle ++(139.4,1.35);
+    \node[font=\keyfont,text=bid] at (\xx+69.7,61.1){\labeltext};
+    \node[font=\chartfont,text=ink] at (\xx+69.7,73.5){\firstline};
+    \node[font=\chartfont,text=ink] at (\xx+69.7,83.1){\secondline};}
+\end{tikzpicture}

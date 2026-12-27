@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=1cm,y=.92cm,font=\chartfont,text=axisgray,inner sep=0pt]
+ \path[use as bounding box] (0,0) rectangle (26.2,2.46);
+ \fill[axisgray!6] (0,.08) rectangle (26.2,2.39);
+ \node[anchor=west,font=\chartfont\bfseries] at (.28,1.73){Cold start};
+ \node[anchor=west,font=\figurelabel] at (.28,.71){$\Delta$ NDCG@10};
+ \foreach \x/\m/\v/\col in {6.65/MeanShare/+1.314/axisgray,11.34/MTEF/+0.406/tsinghua,15.67/EHG/+1.262/tsinghua,19.89/NL/+1.191/bid,24.11/FC/+1.205/bid}{
+  \draw[softgrid] (\x-2.13,.35)--(\x-2.13,2.14);
+  \node[text=\col,font=\chartfont\bfseries] at (\x,1.74){\m};
+  \node at (\x,.71){\ifdim\x pt<7pt\bfseries\fi\v};}
+\end{tikzpicture}

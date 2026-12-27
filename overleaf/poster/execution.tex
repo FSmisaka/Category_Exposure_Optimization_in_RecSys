@@ -1,0 +1,28 @@
+\newcommand{\backendresults}{%
+\begin{block}{Where do the gains come from?}
+  \posterbold{SASRec and Caser account for 88\% of FC's NDCG gain.} They start with lower scores and lack explicit category inputs.
+  \chart{backends}
+  \smallnote{NDCG@10 $\times 1{,}000$. Gains average three policies and five seeds. Bold marks the leader.}
+
+  \posterbold{Item cold start.} With a time split, 78.57\% of test candidates were unseen in training. MeanShare led narrowly. Training volume and pool sizes also changed.
+  \chart{cold}
+\end{block}%
+}
+
+\newcommand{\mechanismtest}{%
+\begin{block}{When does the whole mix matter?}
+  We simulate two response rules for 1,000 viewers, keeping the randomized lists and video quality fixed. Each method picks ten of 50 videos.
+  \chart{response}
+  \smallnote{Extra expected hits per list over ranking by quality. We tune on 500 viewers and test on 500 others.}
+  \posterbold{EHG leads} when repetition affects only its own group. When the mix affects every clip, \point{both forests beat EHG}. This holds in all five seeds.
+\end{block}%
+}
+
+\newcommand{\targetmatching}{%
+\begin{block}{How much does personalization add?}
+  We vary the ideal mix. At $\eta=0$, everyone prefers two slots per group. At $\eta=1$, each viewer prefers six for their favorite group and one for each other group.
+  \chart{personalization}
+  \smallnote{Expected hits gained per list across five seeds. We shuffle targets across viewers and retune $\alpha$.}
+  MeanShare leads when viewers agree. At $\eta=1$, matching targets to viewers adds \point{0.311 hits for NL} and \point{0.245 for FC} over shuffling.
+\end{block}%
+}

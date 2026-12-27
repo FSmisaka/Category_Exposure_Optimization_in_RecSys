@@ -1,0 +1,143 @@
+% Original vector illustrations. Each thumbnail is 36 x 46 mm.
+\newcommand{\glint}[3]{\begin{scope}[shift={(#1,#2)},scale=#3]
+ \fill[white] (0,-3.2).. controls (.4,-.7) and (.7,-.4)..(2.6,0).. controls (.6,.4) and (.4,.7)..(0,3.2).. controls (-.4,.7) and (-.7,.4)..(-2.6,0).. controls (-.7,-.4) and (-.4,-.7)..(0,-3.2);
+\end{scope}}
+\newcommand{\ball}[3]{\begin{scope}[shift={(#1,#2)},scale=#3,rotate=-19]
+ \shade[top color=sun,bottom color=coral] (0,0) circle[radius=10];
+ \begin{scope}\clip (0,0) circle[radius=10];
+ \fill[coral,opacity=.7] (-10,1)..controls (-2,10) and (7,3)..(9,-5)--(12,11)--(-12,11)--cycle;
+ \draw[midnight,line width=.65mm] (-10,-1) ..controls (-4,1.5) and (6,2).. (11,0)
+ (0,-11)..controls (-2,-5) and (-1,7)..(1,11)
+ (-8,-9)..controls (-1,-6) and (-3,5)..(-9,7)
+ (9,-10)..controls (2,-5) and (5,5)..(10,7);
+ \end{scope}
+ \draw[midnight,line width=.58mm] (0,0) circle[radius=10];
+\end{scope}}
+\newcommand{\clipHoops}{%
+ \shade[top color=peach,bottom color=sun] (0,0) rectangle (36,46);
+ \fill[cream] (25,12) circle[radius=10];
+ \fill[coral!70!peach] (0,34)--(36,17)--(36,42)--(0,42)--cycle;
+ \foreach \z in {0,3,6,9,12,15}{\draw[white,line width=.44mm] (16+\z,22)--(20+.52*\z,32);}
+ \draw[white,line width=.46mm] (17,25)--(30,25) (18.5,28.8)--(28.5,28.8);
+ \draw[sports,line width=1.7mm] (14,21)--(34,21);
+ \ball{13}{13}{.88}\glint{28}{6}{.7}
+ \draw[white,line width=1mm] (-2,21)--(5,17) (2,24)--(8,20);}
+\newcommand{\clipNoodles}{%
+ \shade[top color=ice,bottom color=lake!72!white] (0,0) rectangle (36,46);
+ \fill[food!40!white] (-6,36) ellipse[x radius=34,y radius=21];
+ \draw[cream,line width=1mm] (7,16)..controls (3,13) and (10,10)..(7,7) (11,14)..controls (9,11) and (14,10)..(12,8);
+ \fill[white] (3,19)..controls (5,38) and (30,38)..(33,19)--cycle;
+ \fill[cream] (18,19) ellipse[x radius=15,y radius=4.6];
+ \fill[sun] (18,19) ellipse[x radius=13,y radius=3.3];
+ \foreach \i in {0,1.55,3.1,4.65}{\draw[sun,line width=1.06mm] (16+\i,9)..controls (13+\i,14) and (20+\i,14)..(15+\i,20);}
+ \draw[midnight,line width=.85mm] (14,9.2)--(32,1) (14,10)--(34,5.8);
+ \fill[food] (9,19) ellipse[x radius=3.4,y radius=1.7];
+ \fill[white] (23.8,18.4) circle[radius=3.5];\fill[coral] (24,18.5) circle[radius=1.9];
+ \draw[sports,line width=.8mm] (5,25)..controls (12,29) and (24,29)..(31,25);}
+\newcommand{\clipHills}{%
+ \shade[top color=travel!72!ice,bottom color=ice] (0,0) rectangle (36,46);
+ \fill[cream] (27,9) circle[radius=5.4];
+ \fill[travel] (-4,29)--(12,7)--(29,29)--cycle;
+ \fill[white] (5,16.5)--(12,7)--(19,16)--(14,13.8)--(12,16)--(10,13.9)--cycle;
+ \fill[travel!73!midnight] (10,30)--(27,13.8)--(42,31)--cycle;
+ \fill[white] (21,19.5)--(27,13.8)--(32,19.6)--(27.7,18.1)--(26.2,20.1)--(24,18.3)--cycle;
+ \fill[ice] (0,27) rectangle (36,40);
+ \fill[travel!90!black] (0,20)--(10,24)--(19,25)--(24,29)--(0,30)--cycle;
+ \fill[midnight] (36,19)--(27,24)--(25,30)--(12,34)--(36,36)--cycle;
+ \foreach \x/\y in {30/19,33/16,26/22,3/14,7/18}{\fill[midnight] (\x,\y)--(\x+2,\y+8)--(\x-2,\y+8)--cycle;}
+ \draw[white,line width=.55mm] (9,31)--(15,31) (2,33)--(9,33) (25,27.8)--(18,27.8);}
+\newcommand{\clipRecord}{%
+ \shade[top color=iris!53!white,bottom color=music] (0,0) rectangle (36,46);
+ \fill[purple] (5,37) circle[radius=22];
+ \fill[midnight] (17,19) circle[radius=13.4];
+ \foreach \r in {7,8.7,10.4,12}{\draw[iris,line width=.23mm] (17,19) circle[radius=\r];}
+ \fill[white,opacity=.23] (17,19)--(6,12) arc[start angle=212.47,end angle=251,radius=13]--cycle;
+ \fill[peach] (17,19) circle[radius=5.7];
+ \fill[berry] (17,19) circle[radius=1.3];
+ \draw[cream,line width=1.15mm] (32,7)--(30.5,20)--(25,25);
+ \draw[white,line width=2mm] (27,23.6)--(23.8,26.5);
+ \fill[sun] (32,7) circle[radius=1.9];\glint{6}{6}{.75}\glint{31}{29}{.75}}
+\newcommand{\facefeatures}{%
+ \fill[ink] (-5.5,0) circle[radius=1.25] (5.5,0) circle[radius=1.25];
+ \fill[white] (-5.2,-.35) circle[radius=.36] (5.8,-.35) circle[radius=.36];
+ \fill[ink,rounded corners=.3mm] (-1.6,2.1)--(1.6,2.1)--(0,4)--cycle;
+ \draw[ink,line width=.56mm] (-2.9,4.3)..controls (-1.5,6.3) and (-.3,5.3)..(0,3.5)..controls (.3,5.3) and (1.5,6.3)..(2.9,4.3);}
+\newcommand{\clipCat}{%
+ \shade[top color=cream,bottom color=sun] (0,0) rectangle (36,46);
+ \begin{scope}[shift={(18,21)},rotate=-7]
+ \fill[sun!84!coral] (-12,-3)--(-12,-15)--(-3,-10)--(4,-10)--(12,-15)--(12,-2)--cycle;
+ \fill[coral!50!peach] (-10,-4)--(-10,-12)--(-3,-7)--cycle (5,-7)--(10,-12)--(10,-4)--cycle;
+ \fill[sun!84!coral] (0,0) ellipse[x radius=14,y radius=11.5];
+ \fill[cream] (-4,4) ellipse[x radius=7,y radius=6] (4,4) ellipse[x radius=7,y radius=6];
+ \foreach \x in {-4,0,4}{\fill[pets] (\x-1.25,-10)--(\x+1.25,-10)--(\x,-5)--cycle;}
+ \facefeatures
+ \foreach \s in {-1,1}{\draw[pets,line width=.48mm] (\s*8,2)--(\s*16,1) (\s*8,4)--(\s*15,6);}
+ \end{scope}\glint{4.3}{9}{.68}}
+\newcommand{\clipEgg}{%
+ \shade[top color=lake,bottom color=food!75!midnight] (0,0) rectangle (36,46);
+ \foreach \t in {4,10,...,36}{\draw[white,opacity=.24,line width=.44mm] (0,\t)--(36,\t) (\t,0)--(\t,37);}
+ \fill[white] (18,18) circle[radius=14.8];\fill[cream] (18,18) circle[radius=12.7];
+ \begin{scope}[shift={(18,18)},rotate=23]
+ \fill[pets,rounded corners=1.6mm] (-8.6,-8.6) rectangle (8.6,9);
+ \fill[sun,rounded corners=1.5mm] (-7.5,-7.5) rectangle (7.5,7.7);
+ \fill[white] (2,-7)..controls (9,-6) and (6,-1)..(7,2)..controls (8,8) and (-1,8)..(-5,5)..controls (-10,1) and (-6,-7)..(2,-7);
+ \fill[sun!66!coral] (0,-.6) circle[radius=4.35];
+ \draw[cream,line width=.68mm] (-2.3,-1)..controls (-2,-3) and (-.4,-3)..(.7,-2.9);
+ \end{scope}
+ \foreach \x/\y in {8/10,29/14,14/30,10/26}{\fill[food] (\x,\y) ellipse[x radius=1.6,y radius=.8];}
+ \glint{32}{4}{.7}}
+\newcommand{\clipFootball}{%
+ \shade[top color=coral,bottom color=sun] (0,0) rectangle (36,46);
+ \foreach \i in {0,7,...,49}{\draw[cream,opacity=.35,line width=.65mm] (\i-20,34)--(\i+8,-2);}
+ \fill[sports] (0,25)--(36,18)--(36,40)--(0,40)--cycle;
+ \begin{scope}[shift={(18,18)},rotate=10]
+ \fill[white] (0,0) circle[radius=13];
+ \fill[ink] (-4.7,-1.6)--(0,-5)--(4.7,-1.6)--(3,4)--(-3,4)--cycle;
+ \foreach \a in {0,72,...,288}{\begin{scope}[rotate=\a]
+ \fill[ink] (-3,-12.7) arc[start angle=256.7,end angle=283.3,radius=13.05] --(3.6,-11)--(0,-8.9)--(-3.6,-11)--cycle;
+ \draw[ink,line width=.4mm] (0,-4.3)--(0,-9) (3.5,-11)--(8.9,-6.8);
+ \end{scope}}
+ \draw[ink,line width=.5mm] (0,0) circle[radius=13];\end{scope}\glint{31}{6}{.8}}
+\newcommand{\clipBeach}{%
+ \shade[top color=travel!82!iris,bottom color=peach] (0,0) rectangle (36,46);
+ \fill[cream] (23,18) circle[radius=7.7];
+ \fill[travel] (0,21) rectangle (36,37);
+ \foreach \x/\y/\k in {18/22/10,20/23.6/7,18/25.4/9,20/27/5,19/29/4}{\draw[peach,line width=.84mm] (\x,\y)--(\x+\k,\y);}
+ \fill[midnight] (0,27)..controls (13,31) and (28,29)..(36,39)--(0,39)--cycle;
+ \draw[midnight,line width=1.65mm] (4,32)..controls (11,25) and (6.5,18)..(12,10);
+ \begin{scope}[shift={(12,10)}]\foreach \a in {0,36,67,145,190,228,335}{\begin{scope}[rotate=\a]
+ \fill[midnight] (0,0)..controls (1,-4) and (8,-4)..(11,1)..controls (8,-1) and (5,0)..(0,0);
+ \end{scope}}\end{scope}}
+\newcommand{\clipSushi}{%
+ \shade[top color=food!90!white,bottom color=ice] (0,0) rectangle (36,46);
+ \fill[cream] (18,20) ellipse[x radius=15.5,y radius=13.6];
+ \begin{scope}[shift={(18,19)},rotate=-24]
+ \foreach \y in {-6.4,3.4}{
+ \fill[white,rounded corners=1.8mm] (-9,\y-1) rectangle (9,\y+6);
+ \fill[coral!80!peach,rounded corners=1.8mm] (-10,\y-3) rectangle (10,\y+3);
+ \foreach \k in {-7,-3,1,5}{\draw[peach,line width=.62mm] (\k,\y+2.5)--(\k+2.4,\y-2.5);}}
+ \end{scope}
+ \draw[midnight,line width=.75mm] (3,5)--(24,2) (3,6)--(26,5);}
+\newcommand{\clipDog}{%
+ \shade[top color=sun,bottom color=cream] (0,0) rectangle (36,46);
+ \begin{scope}[shift={(18,19)},rotate=8]
+ \fill[cream] (0,0) circle[radius=13];
+ \fill[pets] (-13,-9)..controls (-7,-18) and (-3,-9)..(-8,-4)..controls (-14,6) and (-19,1)..(-13,-9);
+ \fill[pets] (13,-9)..controls (7,-18) and (3,-9)..(8,-4)..controls (14,6) and (19,1)..(13,-9);
+ \fill[sun] (-5,-.4) ellipse[x radius=4.4,y radius=5];
+ \fill[coral,rounded corners=1mm] (-1.5,4) rectangle (1.5,8.9);
+ \facefeatures\end{scope}\glint{6}{6}{.82}}
+\newcommand{\clipTennis}{%
+ \shade[top color=peach,bottom color=coral] (0,0) rectangle (36,46);
+ \fill[sports] (-3,8)--(36,1)--(36,41)--(-3,41)--cycle;
+ \draw[white,opacity=.7,line width=.67mm] (2,0)--(10,38) (-1,24)--(36,17);
+ \begin{scope}[shift={(22,15)},rotate=37]
+ \draw[midnight,line width=2.6mm] (0,9)--(0,26);
+ \fill[ice] (0,0) ellipse[x radius=8,y radius=10.6];
+ \begin{scope}\clip (0,0) ellipse[x radius=8,y radius=10.6];
+ \foreach \i in {-10,-8,...,10}{\draw[travel!80!white,line width=.2mm] (-10,\i)--(10,\i) (\i,-11)--(\i,11);}
+ \end{scope}\draw[midnight,line width=1.3mm] (0,0) ellipse[x radius=8,y radius=10.6];
+ \end{scope}
+ \fill[sun!70!white] (7.5,13.5) circle[radius=4.9];
+ \draw[white,line width=.65mm] (3,12.6)..controls (6,11) and (7,12)..(7,15)..controls (7,17) and (9,18)..(11,16.6);}
+

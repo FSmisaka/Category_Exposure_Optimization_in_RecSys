@@ -1,0 +1,29 @@
+\newcommand{\upliftmethod}{%
+\begin{block}{\study{1}UpliftRec estimates the value of one more slot}
+  We cluster 31 categories into five groups. UpliftRec compares a group's hit rate $p(k)$ at $k$ slots with its rate at $k+1$ (Chen et al., 2024).
+
+  \posterbold{Inverse propensity weighting.} We average hit rates across lists from viewers with similar histories $X$. A list with $k$ slots in group $g$ gets weight $1/\max\{0.01,\widehat P(K_g=k\mid X)\}$. Rarer counts receive more weight.
+  \chart{bonus}
+  \smallnote{Here, a third sports clip lowers the hit rate but adds 0.30 expected sports hits. The net gain also depends on the cooking video we remove.}
+\end{block}%
+}
+
+\newcommand{\forestmethod}{%
+\begin{block}{\study[bid]{2}MDP$^2$ Forest learns a mix for the whole list}
+  Each tree groups viewers by history and activity. The treatment is the mix of five groups. The outcome is the hit rate across ten videos (Yu et al., 2022).
+
+  We average the targets of ten trees, then subtract each group's original share. Our control, \posterbold{MeanShare}, uses the average training mix as a common target.
+  \chart{forest}
+  \smallnote{Here, each sports score rises by $0.10\alpha$ and each food score falls by $0.10\alpha$. The scores guide the ranking without imposing quotas.}
+\end{block}%
+}
+
+\newcommand{\rankingresults}{%
+\begin{block}{Both forests outperform MeanShare in the main test}
+  \chart{pipeline}
+  KuaiRec replay holds hits and backend scores $s_i$ fixed across methods. For each of 120 fits, we tune $\alpha$ by NDCG@10 on 705 viewers and test on 706 others.
+  \chart{scores}
+  \smallnote{Scores $\times 1{,}000$. We average gains over Base across eight backends and five seeds. Recall measures the share of hits retrieved. NDCG rewards early hits.}
+  FC gained more NDCG@10 than MeanShare in \posterbold{all five seeds}. Its lead over EHG was \point{3.357} (paired 95\% interval $[2.481,4.192]$). NL led with popularity weighting.
+\end{block}%
+}

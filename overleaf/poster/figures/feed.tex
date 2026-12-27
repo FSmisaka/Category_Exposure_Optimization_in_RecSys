@@ -1,0 +1,30 @@
+% The two lists differ only at position six. This is an illustration.
+\begin{tikzpicture}[x=1mm,y=-1mm,line cap=round,line join=round,inner sep=0pt,outer sep=0pt]
+\path[use as bounding box] (0,0) rectangle (466,100);
+\newcommand{\miniClip}[4]{%
+  \begin{scope}[shift={({76+39.3*(#1-1)},#2)}]
+  \begin{scope}
+    \clip[rounded corners=2.5mm] (0,0) rectangle (36,40);
+    \csname clip#3\endcsname
+    \fill[#4] (0,35) rectangle (36,40);
+  \end{scope}
+  \end{scope}}
+\foreach \yy in {3,57}{
+ \miniClip{1}{\yy}{Hoops}{sports}
+ \miniClip{2}{\yy}{Noodles}{food}
+ \miniClip{3}{\yy}{Hills}{travel}
+ \miniClip{4}{\yy}{Record}{music}
+ \miniClip{5}{\yy}{Cat}{pets}
+ \miniClip{7}{\yy}{Football}{sports}
+ \miniClip{8}{\yy}{Beach}{travel}
+ \miniClip{9}{\yy}{Sushi}{food}
+ \miniClip{10}{\yy}{Dog}{pets}
+ \draw[tsinghua,line width=1.35mm,rounded corners=3.5mm] (271.15,\yy-1.9) rectangle (309.85,\yy+1.9+40);}
+\miniClip{6}{3}{Egg}{food}
+\miniClip{6}{57}{Tennis}{sports}
+\draw[tsinghua,line width=1.55mm,-{Stealth[length=5.5mm,width=6mm]}](290.5,45.7)--(290.5,54.3);
+\boldtxt{0}{15.4}{37}{ink}{Original}
+\txt{0}{31.2}{32.2}{axisgray}{2 sports clips}
+\boldtxt{0}{69.4}{37}{tsinghua}{One swap}
+\txt{0}{85.2}{32.2}{axisgray}{3 sports clips}
+\end{tikzpicture}

@@ -1,0 +1,18 @@
+% Causal question for a fixed rule for drawing items within a category mix.
+\begin{tikzpicture}[x=1mm,y=-.84mm,inner sep=0pt,font=\chartfont,text=axisgray]
+  \path[use as bounding box] (0,0) rectangle (229,61);
+  \fill[axisgray!7] (54,1) rectangle (175,22);
+  \boldtxt[center]{114.5}{7.4}{18.7}{ink}{Context $X,\mathcal A$}
+  \txt[center]{114.5}{16}{17}{axisgray}{Viewer history and available videos}
+  \fill[lavenderwash] (0,38) rectangle (76,60);
+  \fill[mist] (153,38) rectangle (229,60);
+  \boldtxt[center]{38}{44.6}{18.7}{tsinghua}{Treatment $\mathbf{T}$}
+  \txt[center]{38}{53.5}{17}{axisgray}{Category shares}
+  \boldtxt[center]{191}{44.6}{18.7}{bid}{Outcome $Y$}
+  \txt[center]{191}{53.5}{17}{axisgray}{List hit rate}
+  \draw[axisgray,line width=1.55pt,-{Stealth[length=3.4mm]}] (68,22.6)--(38,36.7);
+  \draw[axisgray,line width=1.55pt,-{Stealth[length=3.4mm]}] (161,22.6)--(191,36.7);
+  \draw[bid,line width=2.0pt,-{Stealth[length=4mm]}] (78,48.6)--(151,48.6);
+  \boldtxt[center]{114.5}{41.7}{17.5}{bid}{Effect of interest}
+  \node[font=\chartfont,text=ink] at (114.5,55.7){$\mathrm{E}[Y(\mathbf t')-Y(\mathbf t)\mid X,\mathcal A]$};
+\end{tikzpicture}

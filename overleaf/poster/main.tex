@@ -1,0 +1,157 @@
+% !TeX program = xelatex
+% KuaiRec course poster. Compile main.tex with XeLaTeX.
+% Four paired sections in two columns. The document reads across each row.
+% The chart data and all graphics are contained in figures/.
+% Tsinghua University, A1 portrait (unofficial).
+% Adapted from the following original:
+% Unofficial UChicago CS Poster Template
+% v1.1.0 released September 8, 2022
+% https://github.com/k4rtik/uchicago-poster
+% a fork of https://github.com/anishathalye/gemini
+
+\documentclass[final]{beamer}
+
+% ====================
+% Packages
+% ====================
+
+\usepackage[scheme=plain,fontset=fandol]{ctex}
+\usepackage[size=a1,orientation=portrait,scale=1.14]{beamerposter}
+% Compile from the shared project root (poster/main.tex) or inside poster/.
+\IfFileExists{poster/beamerthemegemini.sty}
+  {\def\PosterRoot{poster/}}{\def\PosterRoot{}}
+\usepackage{\PosterRoot beamerthemegemini}
+\usepackage{\PosterRoot beamercolorthemetsinghua}
+\usepackage{graphicx}
+\usepackage{colortbl}
+\usepackage{etoolbox}
+\usepackage{booktabs}
+\usepackage[patch=none]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{bid}{HTML}{007974}
+\definecolor{axisgray}{HTML}{4F4A57}
+\newcommand{\figurelabel}{\Lato\fontsize{16.2}{19}\selectfont}
+\newcommand{\chartfont}{\Lato\fontsize{17}{21}\selectfont}
+\newcommand{\diagram}[1]{\resizebox{\linewidth}{!}{\input{\PosterRoot figures/#1.tex}\unskip}}
+\usepackage{anyfontsize}
+
+\pdfstringdefDisableCommands{%
+\def\translate#1{#1}%
+}
+
+% ====================
+% Lengths
+% ====================
+
+% 14 + 283 + 16 + 267 + 14 = 594 mm.
+\newlength{\sepwidth}
+\setlength{\sepwidth}{14mm}
+\newcommand{\posterrow}[2]{%
+  \begin{columns}[t]
+    \begin{column}{\sepwidth}\end{column}
+    \begin{column}{283mm}#1\end{column}
+    \begin{column}{16mm}\end{column}
+    \begin{column}{\dimexpr\paperwidth-283mm-16mm-2\sepwidth\relax}#2\end{column}
+    \begin{column}{\sepwidth}\end{column}
+  \end{columns}\par}
+
+% Course, authors and group
+\newcommand{\projecttitle}{Causal Methods for Category Exposure Optimization in Recommender Systems}
+\newcommand{\groupcode}{G05}
+\setbeamerfont{headline title}{size*={45}{48},series=\bfseries}
+\setbeamerfont{headline author}{size*={21}{24},series=\bfseries}
+\setbeamerfont{headline institute}{size*={19.5}{23}}
+\title{\texorpdfstring{Causal Methods for Category Exposure\\Optimization in Recommender Systems}{\projecttitle}}
+\author{Hanchen Xu \and Yiyao Wang \and Yichi Zhang}
+\institute{School of Economics and Management, Tsinghua University}
+\hypersetup{pdfsubject={G05 course project poster}}
+\footercontent{%
+  \textbf{Course Project}\enspace\textbar\enspace Data Analytics: Inference and Decision-Making\hfill
+  29 December 2026}
+
+\newfontfamily\THUroman{texgyretermes-regular.otf}
+\newcommand{\THUname}{%
+  \vbox{\offinterlineskip
+    \hbox{\includegraphics[width=65mm]{\PosterRoot logos/tsinghua-name-white.pdf}}%
+    \vskip1.65mm
+    \hbox{\THUroman\resizebox{65mm}{!}{Tsinghua University}}%
+    \kern0pt}}
+\logoleft{%
+  \vbox to 46mm{\vss
+    \hbox to 99mm{%
+      \includegraphics[trim=0 0 0 1bp,height=28mm]{\PosterRoot logos/tsinghua-white.pdf}%
+      \hskip3mm
+      \resizebox*{!}{28mm}{\THUname}\hfil}%
+    \vss}}
+\logoright{%
+  \hbox to 99mm{\hfil
+    \begin{tikzpicture}[x=1mm,y=1mm,text=white,inner sep=0pt]
+      \path[use as bounding box] (0,0) rectangle (68,34);
+      \node[font=\Raleway\bfseries\fontsize{19}{21}\selectfont] at (34,28.2){GROUP};
+      \node[font=\Lato\bfseries\fontsize{57}{60}\selectfont] at (34,11.6){\groupcode};
+      \draw[white,opacity=.68,line width=.45mm] (8,28.2)--(18,28.2) (50,28.2)--(60,28.2);
+    \end{tikzpicture}\hskip6mm}}
+% ====================
+% Poster panels
+% ====================
+\setlength{\abovecaptionskip}{1mm}
+\setlength{\belowcaptionskip}{0mm}
+\newcommand{\posterbold}[1]{{\Lato\bfseries #1}}
+\newcommand{\smallnote}[1]{\par{\Lato\fontsize{16.2}{19.8}\selectfont\color{axisgray}#1\par}}
+\newcommand{\chart}[1]{\par\noindent\diagram{#1}\par}
+
+\newcommand{\tablesize}{\Lato\fontsize{18}{22}\selectfont\renewcommand{\arraystretch}{1.23}\setlength{\tabcolsep}{1.8mm}}
+\newcommand{\study}[2][tsinghua]{\colorbox{#1}{\color{white}\strut\,#2\,}\enspace}
+\newcommand{\tickfont}{\Lato\fontsize{15.6}{18.2}\selectfont}
+\newcommand{\keyfont}{\Lato\bfseries\fontsize{19}{23}\selectfont}
+\newcommand{\largekey}{\Lato\bfseries\fontsize{26}{29}\selectfont}
+% Preserve typographic minus signs in signed, tabular Lato data labels.
+\newcommand{\signedvalue}[1]{\printsign#1\relax}
+\def\printsign#1#2\relax{\ifx#1-−\else#1\fi#2}
+\definecolor{lavenderwash}{HTML}{F0EDF3}
+\definecolor{mist}{HTML}{EDF5F4}
+\definecolor{softgrid}{HTML}{DAD7DF}
+\definecolor{ink}{HTML}{221B36}
+\definecolor{dim}{HTML}{635D73}
+\definecolor{purple}{HTML}{753587}
+\definecolor{iris}{HTML}{9869B7}
+\definecolor{sea}{HTML}{006E69}
+\definecolor{lake}{HTML}{209A91}
+\definecolor{paper}{HTML}{F9F7FC}
+\definecolor{coral}{HTML}{E64D39}
+\definecolor{sun}{HTML}{FFBA47}
+\definecolor{sports}{HTML}{DD4930}
+\definecolor{food}{HTML}{087F75}
+\definecolor{pets}{HTML}{BD7336}
+\definecolor{music}{HTML}{7D4BAC}
+\definecolor{travel}{HTML}{386AB2}
+\definecolor{midnight}{HTML}{242144}
+\definecolor{cream}{HTML}{FFF2CE}
+\definecolor{ice}{HTML}{ACEAF0}
+\definecolor{berry}{HTML}{BB3166}
+\definecolor{peach}{HTML}{FFCDC3}
+\newcommand{\ptsize}[1]{\fontsize{#1pt}{\dimexpr#1pt*6/5\relax}\selectfont}
+\newcommand{\txt}[6][west]{\node[anchor=#1,font=\Lato\ptsize{#4},text=#5] at (#2,#3) {#6};}
+\newcommand{\boldtxt}[6][west]{\node[anchor=#1,font=\Lato\bfseries\ptsize{#4},text=#5] at (#2,#3) {#6};}
+\colorlet{MeanShare}{dim}
+\colorlet{MTEF}{tsinghua!70!white}
+\colorlet{EHG}{tsinghua}
+\colorlet{NL}{bid!76!white}
+\colorlet{FC}{bid}
+\newcommand{\point}[1]{{\Lato\bfseries\color{bid}#1}}
+\input{\PosterRoot figures/clips.tex}
+\input{\PosterRoot figures/data.tex}
+\input{\PosterRoot methods.tex}
+\input{\PosterRoot results.tex}
+\input{\PosterRoot execution.tex}
+\addtobeamertemplate{block begin}{}{\Lato\raggedright\hyphenpenalty=10000\relax\setlength{\parskip}{.48ex}}
+\addtobeamertemplate{block end}{}{\vspace*{-.61ex}}
+\begin{document}
+\begin{frame}[t]
+  \posterrow{\feedquestion\identification}{\loggingpolicies}
+  \posterrow{\upliftmethod}{\forestmethod}
+  \posterrow{\rankingresults}{\backendresults}
+  \posterrow{\mechanismtest}{\targetmatching}
+\end{frame}
+\end{document}

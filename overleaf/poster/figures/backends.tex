@@ -1,0 +1,25 @@
+\begin{tikzpicture}[x=1cm,y=.84cm,font=\chartfont,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (26.2,10.60);
+  \fill[lavenderwash] (0,9.32) rectangle (12.57,10.49);
+  \fill[tsinghua!9] (12.66,9.32) rectangle (19.34,10.49);
+  \fill[mist] (19.43,9.32) rectangle (26.2,10.49);
+  \node[anchor=west,font=\chartfont\bfseries] at (.13,9.90){Backend};
+  \node[font=\chartfont\bfseries] at (6.63,9.90){Base};
+  \node[font=\figurelabel\bfseries] at (10.51,9.9){$\Delta$ MeanShare};
+  \foreach \x/\lab/\col in {14.35/MTEF/tsinghua,17.70/EHG/tsinghua,21.05/NL/bid,24.48/FC/bid}
+    \node[font=\chartfont\bfseries,text=\col] at (\x,9.90){$\Delta$ \lab};
+  \fill[mist] (0,.2) rectangle (26.2,2.47);
+  \foreach \r in {1,...,7}{\draw[softgrid!85,line width=.56pt] (0,9.25-1.13*\r)--(26.2,9.25-1.13*\r);}
+  \draw[axisgray,line width=.85pt] (0,9.25)--(26.2,9.25) (0,.2)--(26.2,.2);
+  \newcommand{\backendrow}[9]{%
+    \pgfmathsetmacro{\yy}{8.685-1.13*#1}
+    \node[anchor=west,text=black,font=\chartfont\bfseries] at (.13,\yy){#2};
+    \node at (6.63,\yy){#3};
+    \foreach \idx/\x/\val in {0/10.51/#9,1/14.35/#4,2/17.70/#5,3/21.05/#6,4/24.48/#7}{
+      \ifnum\idx=#8\relax
+       \node[text=bid,font=\chartfont\bfseries] at (\x,\yy){\expandafter\signedvalue\expandafter{\val}};
+      \else
+       \node at (\x,\yy){\expandafter\signedvalue\expandafter{\val}};
+      \fi}}
+  \backenddata
+\end{tikzpicture}

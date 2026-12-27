@@ -1,0 +1,36 @@
+% Main experiment. Final report V3, Table 3. Scores and changes times 1,000.
+\newcommand{\scoredata}{%
+  \scoreline{0}{28.81}{28.84}{29.18}{28.94}{843.38}{843.49}{851.90}{846.25}%
+  \scoreline{-1}{-0.002}{+0.017}{+0.027}{+0.014}{+1.242}{+3.704}{+0.970}{+1.972}%
+  \scoreline{1}{+0.008}{-0.029}{+0.007}{-0.005}{+1.456}{+1.838}{+1.162}{+1.485}%
+  \scoreline{2}{+0.039}{+0.011}{+0.020}{+0.023}{+2.795}{+2.712}{+1.682}{+2.396}%
+  \scoreline{3}{+0.098}{+0.104}{+0.053}{+0.085}{+5.595}{+6.974}{+3.491}{+5.353}%
+  \scoreline{4}{+0.153}{+0.127}{+0.069}{+0.116}{+7.017}{+7.744}{+2.499}{+5.753}%
+}
+% Main experiment. Mean NDCG@10 and paired changes, Appendix B.1.
+\newcommand{\backenddata}{%
+  \backendrow{0}{Wide \& Deep}{876.95}{+0.282}{+0.056}{+0.445}{+1.048}{4}{+0.678}%
+  \backendrow{1}{DCN}{878.94}{-0.040}{-0.072}{+0.828}{+0.886}{4}{+0.820}%
+  \backendrow{2}{DeepFM}{880.23}{+0.090}{-0.042}{+0.543}{+1.024}{4}{+0.346}%
+  \backendrow{3}{AutoInt}{868.70}{+0.099}{+0.042}{+0.846}{+0.828}{3}{+0.019}%
+  \backendrow{4}{DIN}{876.80}{+0.031}{+0.083}{+0.819}{+0.992}{4}{+0.562}%
+  \backendrow{5}{DIEN}{873.36}{+0.227}{-0.162}{+0.686}{+0.789}{4}{0.000}%
+  \backendrow{6}{SASRec}{735.62}{+9.444}{+15.128}{+28.383}{+26.943}{3}{+11.301}%
+  \backendrow{7}{Caser}{779.42}{+1.751}{+4.138}{+10.277}{+13.516}{4}{+2.049}%
+}
+% Table 5. Unscaled differences in expected positives per list.
+\newcommand{\simRows}{%
+  \simrow{-1}{MeanShare}{0.027}{0.133}%
+  \simrow{0}{MTEF}{0.029}{0.102}%
+  \simrow{1}{EHG}{0.589}{0.128}%
+  \simrow{2}{NL}{0.390}{0.374}%
+  \simrow{3}{FC}{0.241}{0.314}%
+}
+% Figure 3. Mean test gains before rounding at five heterogeneity levels.
+\newcommand{\meanPoints}{0/0.14079,1/0.13882,2/0.13684,3/0.13487,4/0.13289}
+\newcommand{\mtefPoints}{0/0.06032,1/0.06086,2/0.06224,3/0.07649,4/0.10156}
+\newcommand{\ehgPoints}{0/0.00865,1/0.01368,2/0.03141,3/0.05613,4/0.12795}
+\newcommand{\NLPoints}{0/0.08552,1/0.09252,2/0.13646,3/0.22911,4/0.37447}
+\newcommand{\FCPoints}{0/0.08489,1/0.09065,2/0.14027,3/0.20490,4/0.31430}
+\newcommand{\NLPairedPoints}{0/0.00064,1/0.01213,2/0.05785,3/0.15931,4/0.31075}
+\newcommand{\FCPairedPoints}{0/0.00095,1/0.00983,2/0.05868,3/0.12481,4/0.24474}

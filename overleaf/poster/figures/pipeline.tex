@@ -1,0 +1,14 @@
+% The same starting top ten determines every group bonus in a given fit.
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\chartfont,inner sep=0pt,text=axisgray]
+  \path[use as bounding box] (0,0) rectangle (283,26);
+  \fill[axisgray!6] (0,1) rectangle (78,25);
+  \fill[lavenderwash] (91,1) rectangle (192,25);
+  \fill[mist] (205,1) rectangle (283,25);
+  \boldtxt[center]{39}{8}{18.6}{ink}{Backend top ten}
+  \txt[center]{39}{18}{17}{axisgray}{Count slots $k_g$}
+  \boldtxt[center]{141.5}{8}{18.6}{tsinghua}{Rescore 1,000 candidates}
+  \node[font=\keyfont\boldmath,text=ink] at (141.5,18){$s'_i=s_i+\alpha\,b_{g(i)}$};
+  \boldtxt[center]{244}{8}{18.6}{bid}{New top ten}
+  \txt[center]{244}{18}{17}{axisgray}{Rank by $s'_i$}
+  \foreach \xx in {79.6,193.6}{\draw[axisgray,line width=1.45pt,-{Stealth[length=3.4mm]}] (\xx,13)--++(9.8,0);}
+\end{tikzpicture}

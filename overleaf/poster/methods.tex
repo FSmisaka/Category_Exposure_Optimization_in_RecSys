@@ -1,0 +1,27 @@
+\newcommand{\feedquestion}{%
+\begin{block}{Should we show a third sports clip?}
+  \chart{feed}
+  Replace the cooking video in slot six with a tennis clip. Keep the other nine fixed. Would the \posterbold{same viewer} finish more videos?
+  \smallnote{Illustrative swap. A hit means that watch time reaches the video's duration.}
+\end{block}%
+}
+
+\newcommand{\identification}{%
+\begin{block}{What makes the comparison causal?}
+  Sports fans may see more sports and finish more of what they see. A higher hit rate could reflect who received the list.
+  \chart{causal}
+  How would the hit rate change from $\mathbf t$ to $\mathbf t'$? Hold the viewer's history, candidate pool and rule for selecting and ordering clips fixed.
+  \smallnote{Both mixes must be possible. Given the context, no unmeasured factor should influence both the mix and the viewer's response.}
+\end{block}%
+}
+
+\newcommand{\loggingpolicies}{%
+\begin{block}{How logging changes the training data}
+  We draw ten videos from each KuaiRec pool (Gao et al., 2022). Each policy yields \posterbold{158,032 training lists} from 7,168 viewers per seed.
+  \par{\centering\noindent\resizebox{.94\linewidth}{!}{\input{\PosterRoot figures/slates.tex}\unskip}\par}
+  \smallnote{Each cell tracks one of 50 videos. Preference favors familiar categories. The third policy also favors popular categories and videos.}
+  \chart{exposure}
+  \smallnote{Displays per 100, averaged over five seeds. We rank categories by each viewer's past exposures and videos by total exposures across viewers.}
+  A group count has support if it appears on at least five lists from similar viewers. Coverage falls from \posterbold{42.59\%} to \posterbold{41.19\%} to \posterbold{38.35\%}.
+\end{block}%
+}

@@ -1,0 +1,32 @@
+% Base has no reranker. Each tinted family cell spans its two variants.
+\begin{tikzpicture}[x=1mm,y=.831mm,font=\chartfont,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (283,98.4);
+  \foreach \x/\metric in {62/Recall@10,174/NDCG@10}{
+    \fill[lavenderwash] (\x,85.4) rectangle ++(109,11.4);
+    \node[font=\keyfont,text=violet] at (\x+54.5,91.1){\metric};
+    \foreach \sx/\lab in {13/Uniform,39/Pref.,69/{Pref.+pop.},97/Mean}{
+      \node[font=\figurelabel\bfseries] at (\x+\sx,78.9){\lab};}}
+  \node[font=\chartfont\bfseries] at (17.5,78.9){Family};
+  \node[font=\chartfont\bfseries] at (48.5,78.9){Method};
+  \fill[axisgray!5] (0,49.3) rectangle (283,60.9);
+  \node[font=\chartfont\bfseries] at (31,67.2){Base};
+  \node[font=\chartfont\bfseries] at (31,55.3){MeanShare};
+  \fill[lavenderwash] (0,25.8) rectangle (35,49.1);
+  \fill[mist] (0,1.9) rectangle (35,25.2);
+  \node[font=\chartfont\bfseries,text=tsinghua] at (17.5,37.45){UpliftRec};
+  \node[font=\figurelabel\bfseries,text=bid] at (17.5,13.65){MDP$^2$ Forest};
+  \foreach \y/\key/\col in {43.4/MTEF/tsinghua,31.5/EHG/tsinghua,19.6/NL/bid,7.7/FC/bid}{
+    \node[font=\chartfont\bfseries,text=\col] at (48.5,\y){\key};}
+  \newcommand{\scoreline}[9]{%
+    \pgfmathsetmacro{\yy}{55.3-11.9*#1+11.9*(#1==0)-11.9*(#1==-1)}
+    \foreach \x/\val/\best in {75/#2/4,101/#3/4,131/#4/4,159/#5/4,187/#6/4,213/#7/4,243/#8/3,271/#9/4}{
+      \ifnum#1=\best\relax
+        \fill[mist] (\x-11.9,\yy-5.4) rectangle (\x+11.9,\yy+5.4);
+        \node[font=\chartfont\bfseries,text=bid] at (\x,\yy){\expandafter\signedvalue\expandafter{\val}};
+      \else
+        \node at (\x,\yy){\expandafter\signedvalue\expandafter{\val}};
+      \fi}}
+  \scoredata
+  \draw[softgrid,line width=.85pt] (172.5,1.6)--(172.5,84.3) (0,49.3)--(283,49.3) (0,25.55)--(283,25.55);
+  \draw[axisgray,line width=1pt] (0,73.2)--(283,73.2) (0,1.6)--(283,1.6);
+\end{tikzpicture}

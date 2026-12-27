@@ -1,0 +1,27 @@
+\begin{tikzpicture}[x=1mm,y=-.868mm,inner sep=0pt,font=\chartfont,text=axisgray]
+ \path[use as bounding box] (0,0) rectangle (262,77);
+ \fill[lavenderwash] (0,.3) rectangle (126,19);
+ \fill[mist] (136,.3) rectangle (262,19);
+ \boldtxt[center]{63}{5.8}{19}{tsinghua}{Within-group response}
+ \boldtxt[center]{199}{5.8}{19}{bid}{Whole-list response}
+ \txt[center]{63}{13.8}{16.6}{axisgray}{Repetition affects its own group}
+ \txt[center]{199}{13.8}{16.6}{axisgray}{The mix affects all ten videos}
+ \draw[softgrid,line width=.42mm] (110,22)--(110,76) (152,22)--(152,76);
+ \newcommand{\simrow}[4]{%
+  \begin{scope}[shift={(0,{38.5+10.3*#1})}]
+   \fill[#2] (110-123*#3,-3.45) rectangle (110,3.45);
+   \fill[#2] (152,-3.45) rectangle (152+123*#4,3.45);
+   \boldtxt[center]{131}{0}{17}{black}{#2}
+   \ifnum#1=1\relax
+    \boldtxt{1}{0}{19.3}{tsinghua}{+#3}
+   \else
+    \txt{1}{0}{18.3}{axisgray}{+#3}
+   \fi
+   \ifnum#1=2\relax
+    \boldtxt[east]{261}{0}{19.3}{bid}{+#4}
+   \else
+    \txt[east]{261}{0}{18.3}{axisgray}{+#4}
+   \fi
+  \end{scope}}
+ \simRows
+\end{tikzpicture}

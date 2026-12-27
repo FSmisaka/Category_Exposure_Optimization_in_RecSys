@@ -1,0 +1,39 @@
+\begin{tikzpicture}[x=1mm,y=-.842mm,font=\figurelabel,text=axisgray,inner sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (262,84);
+  \foreach \p/\name/\col in {0/{Gain over quality ranking}/tsinghua,137/{Gain over shuffled targets}/bid}{
+   \begin{scope}[shift={(\p,0)}]
+    \fill[\col!8] (0,.5) rectangle (125,11.5);
+    \boldtxt[center]{62.5}{6}{18}{\col}{\name}
+    \foreach \i/\v in {0/0,1/0.1,2/0.2,3/0.3,4/0.4}{
+     \draw[softgrid,line width=.28mm] (12,72-11.25*\i)--(118,72-11.25*\i);
+     \txt[east]{9.5}{72-11.25*\i}{15}{axisgray}{\v}}
+    \foreach \x/\v in {0/0,1/.25,2/.5,3/.75,4/1}{
+      \txt[center]{12+26.5*\x}{78.8}{15}{axisgray}{\v}}
+    \txt{122}{78.8}{15}{axisgray}{$\eta$}
+    \foreach \method/\xx/\style in {NL/88/solid,FC/108/dashed}{
+      \draw[\method,line width=.96mm,\style] (\xx,18.6)--(\xx+9,18.6);
+      \boldtxt{\xx+11}{18.6}{15.6}{axisgray}{\method}}
+    \ifnum\p=0
+      \foreach \method/\xx/\style in {MeanShare/0/dashed,MTEF/39/densely dotted,EHG/65/dash dot}{
+        \draw[\method,line width=.96mm,\style] (\xx,18.6)--(\xx+6.1,18.6);
+        \boldtxt{\xx+7.5}{18.6}{15.1}{axisgray}{\method}}
+    \else
+      \txt{0}{18.6}{15.2}{axisgray}{Matched $-$ shuffled}
+    \fi
+   \end{scope}}
+  \newcommand{\trend}[4]{%
+   \begin{scope}[shift={(#1,0)}]
+    \foreach \x/\y [remember=\x as \lastx,remember=\y as \lasty] in #2{
+     \ifnum\x>0
+      \draw[#3,line width=.93mm,#4] (12+26.5*\lastx,72-112.5*\lasty)--(12+26.5*\x,72-112.5*\y);
+     \fi}
+    \foreach \x/\y in #2{\fill[#3] (12+26.5*\x,72-112.5*\y) circle[radius=1.1mm];}
+   \end{scope}}
+  \trend{0}{\meanPoints}{MeanShare}{dashed}
+  \trend{0}{\mtefPoints}{MTEF}{densely dotted}
+  \trend{0}{\ehgPoints}{EHG}{dash dot}
+  \trend{0}{\NLPoints}{NL}{solid}
+  \trend{0}{\FCPoints}{FC}{dashed}
+  \trend{137}{\NLPairedPoints}{NL}{solid}
+  \trend{137}{\FCPairedPoints}{FC}{dashed}
+\end{tikzpicture}
