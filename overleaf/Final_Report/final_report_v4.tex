@@ -1,0 +1,896 @@
+% !TeX program = xelatex
+% G05 course report. Use the official non-anonymous NeurIPS 2026 preprint mode.
+\documentclass{article}
+% Allow the same source to compile from the course project or Final_Report/.
+\makeatletter
+\IfFileExists{Final_Report/neurips_2026.sty}{\def\input@path{{Final_Report/}}}{}
+\makeatother
+\usepackage[preprint]{neurips_2026}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs,graphicx,float,microtype,xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ctxfill}{HTML}{F2F4F7}
+\definecolor{ctxline}{HTML}{435369}
+\definecolor{effect}{HTML}{076A65}
+\usepackage{hyperref}
+\usepackage{url}
+\graphicspath{{figures/}{Final_Report/figures/}}
+\newcommand{\mdp}{MDP$^2$}
+\hypersetup{
+  hidelinks,
+  pdftitle={Causal Methods for Category Exposure Optimization in Recommender Systems},
+  pdfauthor={Hanchen Xu, Yiyao Wang, Yichi Zhang}
+}
+\definecolor{appendixblue}{HTML}{245D80}
+\newcommand{\appendixlink}[2]{\hyperref[#1]{\textcolor{appendixblue}{#2}}}
+
+\title{Causal Methods for Category Exposure\\Optimization in Recommender Systems}
+\author{%
+  Hanchen Xu \qquad Yiyao Wang \qquad Yichi Zhang\\
+  School of Economics and Management, Tsinghua University
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Recommendation platforms determine both which items users see and which feedback becomes available for training future models. When does a platform benefit from adjusting the mix of categories in its top ten? We vary how often familiar categories and popular videos enter the training data on KuaiRec. For each of eight ranking models, we compare UpliftRec and \mdp{} Forest with MeanShare, which uses the average training mix as a target for every viewer. UpliftRec estimates how the hit rate within a category changes with its share of the list. Our Expected Hit Gain (EHG) variant measures the change in the expected number of hits. \mdp{} Forest learns a target mix from outcomes for the entire list. Both forest variants outperform MeanShare on average in the main experiment, although two models account for most of the gain. As the training data favor familiar categories and popular videos, each forest's median NDCG@10 lead over each UpliftRec variant narrows. The forests win all four comparisons on eight models under uniform logging, six under preference logging and four with added popularity weights. In simulations, EHG performs best when repetition affects videos in the same group. The forests lead when the mix affects every video, especially when viewers prefer different mixes.
+\end{abstract}
+
+\section{Introduction}
+Should a video platform replace a cooking video with a third sports clip in a viewer's top ten? The platform may already know that viewers who see more sports clips finish more of them. Sports fans are also more likely to receive those clips in the first place. To decide whether to make the swap, the platform needs to know how the \emph{same} viewer would respond to the two lists.
+
+A third sports clip might change how much the viewer enjoys the first two. A platform could then estimate how the completion rate within sports varies with the number of sports clips. A viewer who values variety might also lose interest in videos outside sports and cooking. In that case, the platform has a reason to consider the mix of the entire list.
+
+The recommendations a platform made in the past limit what it can learn about these alternatives \citep{xu2023causal}. Repeatedly showing familiar categories may leave room for a better mix while giving the platform little evidence about which alternatives work. We ask how selective exposure changes the advantage of learning the whole mix over estimating responses one category at a time, and when it pays to learn a separate target for each viewer.
+
+On KuaiRec we vary which videos enter the training log and compare the resulting rankings on the same candidates with fixed feedback. We also draw samples from the uniform log to test whether fewer distinct mixes make it harder for the forests to outperform UpliftRec. In simulations we hold the randomized lists fixed and vary how viewers respond to them. We can then measure the value of matching a mix to a particular viewer by shuffling the learned targets across viewers.
+
+\clearpage
+\section{Related work}
+\paragraph{Predicting individual responses.}
+Wide \& Deep, DCN, DeepFM and AutoInt model feature interactions \citep{cheng2016wide,wang2017dcn,guo2017deepfm,song2019autoint}. DIN and DIEN also use histories of positive responses \citep{zhou2018din,zhou2019dien}. SASRec and Caser learn from item sequences \citep{kang2018sasrec,tang2018caser}. We call each scoring model a \emph{backend}. Whether the backend already uses category labels may affect how much a category adjustment adds.
+
+\paragraph{Exposure and policy learning.}
+KuaiRand records responses to randomly exposed videos \citep{gao2022kuairand}. KuaiRec provides dense feedback for a subset of users and videos \citep{gao2022kuairec}. We use these observations to compare several rankings against the same labels. They leave open how a viewer would have reacted to a video surrounded by different clips.
+
+Research on continuous treatments offers methods for evaluating policies and learning decisions from logged outcomes \citep{kallus2018continuous,bertsimas2018ocmd}. UpliftRec estimates how responses within a category vary with exposure \citep{chen2024upliftrec}. \mdp{} Forest allocates a fixed exposure budget across categories \citep{yu2022mdp2}. We use both approaches to adjust the scores of the same candidate videos.
+
+\section{Problem formulation}
+\subsection{Treatment and outcome}
+Let $X$ be the user's history and other information available before ranking, and $\mathcal A$ the candidate pool. A list $S=(i_1,\ldots,i_N)$ contains $N=10$ distinct videos. Each video belongs to one of $C$ categories. The treatment is the realized vector of shares $\mathbf T(S)$, where
+\begin{equation}
+ T_c(S)=\frac{1}{N}\sum_{j=1}^{N}\mathbf{1}\{c(i_j)=c\},\qquad
+ \sum_c T_c(S)=1,\qquad NT_c(S)\le a_c(\mathcal A).
+\end{equation}
+Here $a_c(\mathcal A)$ counts the available videos in category $c$. Raising the sports share by $0.1$ costs another category a slot. We call a video with positive feedback a hit. The outcome $Y$ is the fraction of hits in the list.
+
+Two sources of selection complicate this comparison (Figure~\ref{fig:causal}). A viewer's history may predict both the share of sports clips the platform shows and how many videos the viewer will finish. A pool with unusually good sports clips may also raise both the sports share and the hit rate. Either pattern can arise even when the extra sports slot has no effect.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,inner sep=0pt,>=Stealth,
+  context/.style={draw=ctxline,fill=ctxfill,rounded corners=1.1mm,minimum height=9.2mm,align=center},
+  link/.style={->,line width=.6pt,draw=ctxline}]
+  \node[context,minimum width=65mm] (x) at (66,25) {History $X$ and candidate pool $\mathcal A$};
+  \node[context,draw=appendixblue,fill=appendixblue!6,minimum width=40mm] (t) at (21,5) {Category mix $\mathbf T$};
+  \node[context,draw=effect,fill=effect!6,minimum width=40mm] (y) at (111,5) {List hit rate $Y$};
+  \draw[link] (45,20.3)--(24,9.9);
+  \draw[link] (87,20.3)--(108,9.9);
+  \draw[->,line width=.95pt,draw=effect] (t.east)--node[above=1.7mm,text=effect] {Effect of interest} (y.west);
+\end{tikzpicture}
+\caption{History and candidate availability can confound the relationship between the category mix and the hit rate. The horizontal arrow denotes the effect of changing the mix under a fixed rule for selecting and ordering videos.}
+\label{fig:causal}
+\end{figure}
+
+The \emph{logging policy} determines which videos and responses enter the training data. The \emph{ranking policy} uses those data to choose ten videos for a viewer. We vary the logging policy during training and give every ranking policy the same candidate pool at evaluation.
+
+\clearpage
+\subsection{The effect of exchanging one slot}
+Two lists with the same category shares can contain very different videos. We fix a rule $\rho$ for selecting and ordering videos at a given mix $\mathbf t$. Let $Y^\rho(\mathbf t)$ denote the resulting potential hit rate. For a viewer and pool with $Z=(X,\mathcal A)=z$, we average over draws from $\rho$ to define the expected hit rate and the effect of moving one slot from $h$ to $g$.
+\begin{align}
+ \mu^\rho(\mathbf t,z)&=\mathbb E[Y^\rho(\mathbf t)\mid Z=z],\\
+ \tau^\rho_{h\to g}(\mathbf t,z)&=\mu^\rho\big(\mathbf t+(\mathbf e_g-\mathbf e_h)/N,z\big)-\mu^\rho(\mathbf t,z).
+ \label{eq:swap}
+\end{align}
+Here $\mathbf e_g$ is the unit vector for group $g$. The same notation applies to individual categories and to the coarser groups used for estimation. Both allocations must fit the pool. A policy $\pi$ chooses a feasible mix for each context to maximize the expected hit rate $\mathbb E_Z[\mu^\rho(\pi(Z),Z)]$.
+
+\subsection{When do logged comparisons identify the effect?}
+For each allocation in equation~\eqref{eq:swap}, the observed conditional mean $\mathbb E[Y\mid\mathbf T=\mathbf t,Z=z]$ identifies $\mu^\rho(\mathbf t,z)$ under three conditions.
+
+\paragraph{Consistency.} The observed list must follow the specified rule $\rho$. Choosing the most popular sports clips changes what viewers see even when the sports share stays fixed. A policy that changes both the shares and the choice of videos therefore combines two interventions.
+
+\paragraph{Conditional exchangeability.} Given $Z$, the assigned mix must be independent of potential outcomes, $Y^\rho(\mathbf t)\perp\!\!\!\perp\mathbf T\mid Z$. Current interests may influence both the recommendations viewers receive and how they respond. Our logger randomizes assignments within each pool. Earlier platform decisions still determine which videos enter that pool.
+
+\paragraph{Overlap.} Each mix must have a positive probability of assignment at the same $z$. If only two sports clips are available, the platform cannot observe a three-clip list. Even feasible mixes may occur too rarely for a reliable comparison. Section~\ref{sec:matched-logs} examines how often the logs support each slot count.
+
+A common count can still hide gaps in the data (Section~\ref{sec:mix-variety}). If a third sports clip almost always displaces a cooking video, the logs tell us little about replacing a music video instead.
+
+\subsection{From a group response to a list decision}
+Suppose the expected number of hits in each group depends only on its own count, with context and selection rule fixed. Write $F_g(k)=k\,p_g(k)$, where $p_g(k)$ is the group's average hit probability. With $k_g=Nt_g$, the change in expected list hits is
+\begin{equation}
+ N\tau^\rho_{h\to g} =
+ \underbrace{F_g(k_g+1)-F_g(k_g)}_{\text{gain in sports}}
+ -\underbrace{\big[F_h(k_h)-F_h(k_h-1)\big]}_{\text{loss in cooking}} .
+ \label{eq:local}
+\end{equation}
+When the data support both counts, EHG estimates the gain in the receiving group. The ranking determines which video gives up its slot and hence the cost of the exchange. If other groups also respond to the swap, estimating the two terms alone misses those effects. A policy trained on list outcomes can account for them.
+
+\paragraph{What replay measures.} We keep one recorded response per user and video in KuaiRec. A hit ($r_{ui}=1$) means that recorded watch time reached the video's duration. The replay hit rate is
+\begin{equation}
+ Y^{\mathrm{rep}}(S)=\frac{1}{N}\sum_{i\in S}r_{ui}.
+\end{equation}
+Two rankings can retrieve different hits or place the same hits at different ranks. To study how the mix changes responses, we need a setting where we know the hit probability under each allocation. We simulate this setting in Section~\ref{sec:response-mechanisms}.
+
+\clearpage
+\section{Methodology}
+\subsection{Varying the training log}
+We build training logs from KuaiRec's Big Matrix and evaluate rankings on the densely observed Small Matrix. The two sources share users, but no user--video pair appears in both. Because the dates overlap, the main experiment asks how well the model ranks other videos for viewers with a training history. We examine item cold start separately on a chronological split of the dense matrix (\appendixlink{app:backend-results}{Appendix~\ref*{app:backend-results}}).
+
+For the main experiment, we retain the earliest observation of each pair. We use the first quarter of these records in global time order to compute each viewer's exposure shares $h_{uc}$ and log popularity counts for categories ($g_c$) and videos ($q_i$). We divide each viewer's later records into chronological pools of 11 to 50 videos. Three policies draw ten videos from each pool using the same histories and seeds. The nominal category shares and sampling weights within each category satisfy
+\begin{equation}
+ p_{uc}\propto \exp(\lambda_h h_{uc}+\lambda_g g_c),\qquad
+ w_i\propto\exp(\lambda_q q_i).
+ \label{eq:category}
+\end{equation}
+Every past display counts toward $h_{uc}$, regardless of feedback. We draw shares around $\mathbf p_u$, adjust slot counts for availability and sample videos without replacement. Only the ten selected videos enter the training list. Preference logging favors familiar categories. The third policy also favors popular categories and videos (Table~\ref{tab:exposure}, \appendixlink{app:logging-protocols}{Appendix~\ref*{app:logging-protocols}}).
+
+\begin{table}[H]
+ \centering
+ \caption{Logging weights for user familiarity, category popularity and video popularity.}\label{tab:exposure}
+ \begin{tabular}{lccc}
+ \toprule
+ Logging mechanism & $\lambda_h$ & $\lambda_g$ & $\lambda_q$ \\
+ \midrule
+ Uniform & 0 & 0 & 0 \\
+ Preference & 4 & 0 & 0 \\
+ Preference + popularity & 4 & 0.5 & 0.5 \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+\subsection{Scoring the candidates}
+Each backend estimates a hit probability $\hat p_{ui}$ by minimizing binary cross-entropy on displayed videos. Six models receive category IDs. SASRec and Caser score videos from item IDs and viewing histories, so a group bonus supplies category information that these models can learn only indirectly (\appendixlink{app:models}{Appendix~\ref*{app:models}}).
+
+\subsection{Choosing the level of intervention}
+We cluster categories with similar exposure histories across viewers. In each experiment the rerankers share five groups, formed from 31 categories in the main experiment and 30 in the chronological split. Pooling categories reduces the number of response curves to estimate. We expect the relative gains to depend on how viewers respond to the mix (Table~\ref{tab:decisions}).
+
+\begin{table}[H]
+\centering
+\caption{How the rerankers use the training log and when we expect each to help.}\label{tab:decisions}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l p{.345\linewidth} p{.375\linewidth}@{}}
+\toprule
+Method & What it learns & When it should help\\
+\midrule
+UpliftRec & Hit rates at adjacent counts within each group & Repetition mainly affects videos in the same group.\\
+\addlinespace
+\mdp{} Forest & A mix for each user profile from whole-list outcomes & The surrounding mix matters and preferred mixes vary by user.\\
+\addlinespace
+MeanShare & Average shares in the log & A similar mix works for many users and the log reflects it.\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\subsection{Estimating the response and adjusting scores}
+\paragraph{UpliftRec.}
+For viewer $u$, we find the 30 most similar historical profiles. Let $\mathcal L_{ugk}$ contain their training lists with exactly $k>0$ videos from group $g$. In list $\ell$, the fraction of hits among those $k$ videos is $R_{\ell g}$. We estimate the response by normalized inverse propensity weighting,
+\begin{equation}
+ \widehat p_{ug}(k)=
+ \frac{\sum_{\ell\in\mathcal L_{ugk}} w_{\ell gk} R_{\ell g}}
+      {\sum_{\ell\in\mathcal L_{ugk}} w_{\ell gk}},\qquad
+ w_{\ell gk}=\frac{1}{\max\{0.01,\widehat e_{v(\ell),g}(k)\}}.
+\end{equation}
+For the viewer $v$ who received list $\ell$, we estimate $\widehat e_{v,g}(k)$ as the fraction of lists with count $k$ among $v$'s 50 nearest profiles. Lists with counts that were rare for similar viewers receive more weight.
+
+Let $K_g$ be the slot count for $g$. For the true propensity $e_g(k\mid X)=\Pr(K_g=k\mid X)>0$,
+\begin{equation}
+ \mathbb E\!\left[\frac{\mathbf 1\{K_g=k\}}{e_g(k\mid X)}\,\middle|\,X\right]=1.
+\end{equation}
+In expectation, weighting restores the distribution of recorded histories at each count. Estimation and clipping make this balance approximate. The weights leave the exact pool and the rest of the mix uncontrolled. A causal interpretation requires histories to capture the common causes of count and response.
+
+Write $p(k)=\widehat p_{ug}(k)$ for the initial count $k$. UpliftRec's marginal treatment effect function (MTEF) measures the change in hit rate. Expected Hit Gain (EHG) counts the extra hits in group $g$.
+\begin{align}
+ b^{\mathrm{MTEF}}_{ug}&=p(k+1)-p(k),\\
+ b^{\mathrm{EHG}}_{ug}&=(k+1)p(k+1)-k\,p(k)=p(k+1)+k\,b^{\mathrm{MTEF}}_{ug}.
+\end{align}
+Suppose the sports hit rate falls from $0.60$ at two slots to $0.50$ at three. MTEF is $-0.10$, yet expected sports hits rise from $1.20$ to $1.50$. EHG is $+0.30$. The swap improves the list only if this gain covers the loss in equation~\eqref{eq:local}, assuming no effects on other groups.
+
+\paragraph{\mdp{} Forest.}
+The forest learns a target mix from all five exposure shares and the list hit rate. Each tree partitions viewers by historical group shares and activity. Within a node, the tree considers groups in random order and allocates each a share of the remaining budget.
+
+For each group the tree bins the observed shares and forms a cumulative sum of the mean hit rates, weighting each bin by its width. It compares mean cumulative values above and below a proposed threshold. Let $d_T$ and $d_V$ denote these differences on internal training and validation subsets of sizes $n_T$ and $n_V$. The threshold scores are
+\begin{equation}
+ Q_{\mathrm{NL}}=n_Td_T^2,\qquad
+ Q_{\mathrm{FC}}=\frac{n_T}{|n_T-n_V|+1}
+ \left(\tfrac12 n_T d_T^2-\tfrac12 n_V|d_T-d_V|\right).
+\end{equation}
+NL rewards a large training contrast. FC also penalizes disagreement across subsets. The variants differ in their support checks and candidate splits on user features. A causal interpretation requires comparable viewers and pools across the threshold. The scores guide the allocation search and do not directly estimate the effect of the swap in equation~\eqref{eq:swap}.
+
+We average tree allocations to get $\widehat{\mathbf t}_u$ and use the gap $b_{ug}=\widehat t_{ug}-k/10$ as the bonus.
+
+\paragraph{MeanShare.} For each policy and seed, we average the realized shares over all training lists. This gives every viewer the same target. The bonus still varies with the viewer's original top ten. Comparing the forests with MeanShare measures how much learning a target adds.
+
+\paragraph{One ranking rule.}
+We compute bonuses once, score every candidate $i$ in group $g(i)$ by
+\begin{equation}
+ s'_{ui}=\hat p_{ui}+\alpha\,b_{u,g(i)},
+\end{equation}
+and take the top ten. This preserves order within groups and imposes no quotas. Setting $\alpha=0$ recovers the original ranking. \appendixlink{app:kuairec-ranking}{Appendix~\ref*{app:kuairec-ranking}} gives the support and fallback rules.
+
+\clearpage
+\section{Experiments}
+\subsection{Experimental setup}\label{sec:matched-setup}
+Each policy generates 158,032 training lists per seed. We randomly assign 705 of the 1,411 evaluation users to validation and the other 706 to testing. We sample 1,000 videos without replacement for each viewer. Every method chooses ten from that viewer's full pool.
+
+We train eight backends under three policies and five logging seeds. For each of the 120 fits, we retain the checkpoint with the lowest validation log loss. All five rerankers use its scores. Each chooses its own $\alpha$ by maximizing validation NDCG@10. Recall@10 measures the share of positive candidates retrieved. NDCG@10 gives more credit for hits near the top. We average paired differences across test users, seeds and backends and report KuaiRec scores and changes multiplied by 1,000. We resample test users to obtain 95\% intervals conditional on the fitted models (\appendixlink{app:paired}{Appendix~\ref*{app:paired}}).
+
+\subsection{How logging changes training exposure}\label{sec:matched-logs}
+The three categories a viewer saw most often in the past accounted for 19.9\% of displays under uniform logging, 28.3\% under preference logging and 42.8\% with added popularity weights (Figure~\ref{fig:kuairec-exposure}). The last two policies selected an average of 3.54 videos in common from the same pool.
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth]{kuairec_exposure_v3.pdf}
+ \caption{Displays per 100 training exposures, averaged over five seeds. We rank categories by each viewer's past displays and videos by total past displays. Tied categories share ranks. We include all videos tied at a cutoff.}
+ \label{fig:kuairec-exposure}
+\end{figure}
+
+For each viewer, group and slot count from one to ten, we checked whether similar users had at least five lists with that count. The share of combinations meeting this threshold fell from 42.59\% to 41.19\% to 38.35\% across the three policies (\appendixlink{app:category-shares}{Appendix~\ref*{app:category-shares}}). For any given count, how many different mixes fill the remaining slots?
+
+\subsection{Main results under three logging policies}\label{sec:matched-results}
+FC achieved the largest mean gains in Recall@10 ($+0.116$) and NDCG@10 ($+5.753$) (Table~\ref{tab:kuairec-user-replay}). For each of the five seeds, both forests beat MeanShare on NDCG@10 after averaging over the eight backends and three policies.
+
+\begin{table}[H]
+\centering
+\caption{Main results ($\times 1{,}000$). Base gives the original score. Each $\Delta$ is the paired change from that backend. Bold marks the largest gain in each column.}
+\label{tab:kuairec-user-replay}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Recall@10} & \multicolumn{4}{c}{NDCG@10}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Method & Uniform & Pref. & Pref.+pop. & Mean & Uniform & Pref. & Pref.+pop. & Mean\\
+\midrule
+Base & $28.81$ & $28.84$ & $29.18$ & $28.94$ & $843.38$ & $843.49$ & $851.90$ & $846.25$ \\
+$\Delta$ MeanShare & $-0.002$ & $+0.017$ & $+0.027$ & $+0.014$ & $+1.242$ & $+3.704$ & $+0.970$ & $+1.972$ \\
+$\Delta$ MTEF & $+0.008$ & $-0.029$ & $+0.007$ & $-0.005$ & $+1.456$ & $+1.838$ & $+1.162$ & $+1.485$ \\
+$\Delta$ EHG & $+0.039$ & $+0.011$ & $+0.020$ & $+0.023$ & $+2.795$ & $+2.712$ & $+1.682$ & $+2.396$ \\
+$\Delta$ NL & $+0.098$ & $+0.104$ & $+0.053$ & $+0.085$ & $+5.595$ & $+6.974$ & $\mathbf{+3.491}$ & $+5.353$ \\
+$\Delta$ FC & $\mathbf{+0.153}$ & $\mathbf{+0.127}$ & $\mathbf{+0.069}$ & $\mathbf{+0.116}$ & $\mathbf{+7.017}$ & $\mathbf{+7.744}$ & $+2.499$ & $\mathbf{+5.753}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\paragraph{What does learning a target add?}
+MeanShare improved NDCG@10 by $1.972$. Relative to MeanShare, FC gained another $3.782$ and NL another $3.382$, using unrounded scores. FC outperformed EHG by $3.357$ (95\% interval $[2.481,4.192]$). EHG outperformed MTEF by $0.911$ ($[0.381,1.464]$).
+
+SASRec and Caser accounted for 88\% of FC's NDCG@10 gain over the original ranking. Both start with lower scores and omit category IDs. Across the other six backends, FC's mean advantage over MeanShare fell to $0.524$ (\appendixlink{app:big-results}{Appendices~\ref*{app:big-results}} and \appendixlink{app:mean-share}{\ref*{app:mean-share}}).
+
+\subsection{The median lead of \texorpdfstring{\mdp{}}{MDP²} over UpliftRec narrows as exposure bias grows}\label{sec:mix-variety}
+FC's mean lead over EHG rose from $4.221$ under uniform logging to $5.033$ under preference logging, then fell to $0.817$ with popularity weights. Under preference logging, FC led EHG by $18.812$ on average for SASRec and Caser and by only $0.440$ for the other six backends. The median lead across backends fell at both steps for all four comparisons (Table~\ref{tab:backend-leads}).
+
+\begin{table}[H]
+\centering
+\caption{We average NDCG@10 ($\times 1{,}000$) over five seeds per backend. A win means NL and FC each beat MTEF and EHG. Each gap is the median of eight paired differences.}\label{tab:backend-leads}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrrrr@{}}
+\toprule
+Logging policy & Wins & FC $-$ MTEF & FC $-$ EHG & NL $-$ MTEF & NL $-$ EHG \\
+\midrule
+Uniform & 8/8 & 2.462 & 2.421 & 1.946 & 1.905 \\
+Preference & 6/8 & 0.480 & 0.560 & 0.826 & 0.888 \\
+Pref. + pop. & 4/8 & 0.095 & 0.316 & 0.134 & 0.214 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+UpliftRec can pool lists with three sports clips to estimate the sports hit rate. A forest may rely more on variety in the other seven slots to learn which mix works best. From uniform logging to preference plus popularity, the lists from each viewer's 30 nearest neighbors contained 31.8\% fewer distinct mixes on average and 11.3\% fewer distinct counts per group. With one count fixed, the expected number of distinct mixes of the other four groups in 20 lists fell by 14.9\%. All three measures declined at each step in every seed.
+
+We then took equal-sized samples from the uniform log, reducing the variety of mixes while closely matching each group's count distribution. With scores fixed for four backends, the forests' mean lead over the local rules did not consistently shrink. The evidence does not establish that less variety caused the median gaps to narrow (\appendixlink{app:mix-variety}{Appendix~\ref*{app:mix-variety}}).
+
+\subsection{Category-level responses versus whole-list composition}\label{sec:response-mechanisms}
+We simulate 20 randomized training lists for each of 1,000 viewers. In the first environment, repetition raises the hit rate within the viewer's favorite group and lowers it within other groups. In the second, a mix far from the viewer's ideal lowers the hit probability of every video. We hold the viewers, lists and random draws fixed and refit the methods in each environment.
+
+The baseline ranks 50 videos by quality. We tune the weights on 500 viewers and use the known response probabilities to evaluate expected hits in the top ten for the other 500 (\appendixlink{app:sim-design}{Appendix~\ref*{app:sim-design}}).
+
+\begin{table}[H]
+\centering
+\caption{Expected hits per ten videos in simulation. Each gain is relative to the quality ranking (Base), averaged over five seeds. Bold marks the largest gain per row.}
+\label{tab:response-worlds}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Mechanism & Base & $\Delta$ MeanShare & $\Delta$ MTEF & $\Delta$ EHG & $\Delta$ NL & $\Delta$ FC\\
+\midrule
+Category-level & 5.089 & $+0.027$ & $+0.029$ & $\mathbf{+0.589}$ & $+0.390$ & $+0.241$\\
+Whole-list & 5.871 & $+0.133$ & $+0.102$ & $+0.128$ & $\mathbf{+0.374}$ & $+0.314$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In all five seeds, EHG beat both forests when repetition affected videos in the same group and trailed both when the entire mix mattered (Table~\ref{tab:response-worlds}). EHG counts how an extra slot changes expected hits on the videos already in that group. When the full mix matters, two lists with three sports clips can differ in how closely they match a viewer's ideal. The sports curve averages over that variation. We compare methods within each row because response strength also differs across environments.
+
+\clearpage
+\subsection{How much does personalization add?}\label{sec:personalization}
+A forest could improve on MeanShare by finding a better mix for everyone or by matching viewers to different mixes. To distinguish these possibilities, we vary how much viewers' ideal mixes differ in the whole-list simulation. At $\eta=0$, everyone prefers two videos per group. At $\eta=1$, each viewer prefers six from a favorite group and one from each other group. The population mean stays fixed.
+
+We shuffle each forest's targets across viewers, keeping the set of targets intact. For each shuffled policy we retune the weight on the validation set. The difference in test performance measures what matching adds when each policy can choose its own weight (\appendixlink{app:personalization}{Appendix~\ref*{app:personalization}}).
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth]{kuairec_personalization_v3.pdf}
+ \caption{Expected extra hits per list relative to (a) the quality ranking and (b) each forest's shuffled targets. The gray dashed line in (a) is MeanShare. Lines show means across five seeds. Shading in (b) spans their range.}
+ \label{fig:personalization}
+\end{figure}
+
+When everyone preferred the same mix, MeanShare gained $0.141$ expected hits per list, ahead of NL ($0.086$) and FC ($0.085$). Matching targets to viewers added only about $0.001$ over shuffling (Figure~\ref{fig:personalization}). At $\eta=0.50$, each forest beat MeanShare in three of five seeds. Both won in all five at $\eta=0.75$ and $1$. At the highest level of variation, matching added $0.311$ hits for NL and $0.245$ for FC over their shuffled policies.
+
+\section{Discussion}
+With popularity weights, FC beat EHG on all eight backends, yet its median lead was only $0.316$ in NDCG@10 ($\times 1{,}000$). A platform considering a forest should compare it with EHG and MeanShare on its own backend. MeanShare had the highest average gain under item cold start and also led in simulation when viewers agreed on the best mix.
+
+Before adding a third sports clip, check how often similar viewers saw two sports clips and how often they saw three. If repetition mainly affects sports videos, EHG can use those lists to estimate the gain within sports. A forest is worth testing when the mix affects responses across groups, especially if viewers prefer different mixes and their histories help predict those preferences.
+
+As exposure became more selective, each neighborhood saw fewer distinct mixes on average, yet more mixes appeared at least five times (\appendixlink{app:mix-variety}{Appendix~\ref*{app:mix-variety}}). What matters for a proposed swap is how often similar viewers saw each of the two mixes. Even viewers with similar histories may have faced different candidate pools.
+
+KuaiRec replay holds feedback fixed, so it cannot tell us whether a swap changes responses to other videos. A platform could hold a sports clip, its position and the number of sports clips fixed, then randomly show a cooking clip or a music clip in another slot. A difference in completion rates for the sports clip would be evidence of an effect across groups. The change in total hits would tell the platform whether the swap improved the list.
+
+\clearpage
+\begin{thebibliography}{99}
+\small
+\bibitem[Bertsimas and McCord(2018)]{bertsimas2018ocmd}
+Bertsimas, D. and McCord, C. Optimization over continuous and multi-dimensional decisions with observational data. In \textit{NeurIPS}, 2018.
+\bibitem[Chen et~al.(2024)]{chen2024upliftrec}
+Chen, J., Wang, W., Gao, C., Wu, P., Wei, J., and Hua, Q. Treatment effect estimation for user interest exploration on recommender systems. In \textit{SIGIR}, pp. 1861--1871, 2024.
+\bibitem[Cheng et~al.(2016)]{cheng2016wide}
+Cheng, H.-T. et al. Wide \& deep learning for recommender systems. In \textit{DLRS}, 2016.
+\bibitem[Gao et~al.(2022a)]{gao2022kuairec}
+Gao, C., Li, S., Lei, W., Chen, J., Li, B., Jiang, P., He, X., Mao, J., and Chua, T.-S. KuaiRec: A fully-observed dataset and insights for evaluating recommender systems. In \textit{CIKM}, pp. 540--550, 2022.
+\bibitem[Gao et~al.(2022b)]{gao2022kuairand}
+Gao, C., Li, S., Zhang, Y., Chen, J., Li, B., Lei, W., Jiang, P., and He, X. KuaiRand: An unbiased sequential recommendation dataset with randomly exposed videos. In \textit{CIKM}, pp. 3953--3957, 2022.
+\bibitem[Guo et~al.(2017)]{guo2017deepfm}
+Guo, H., Tang, R., Ye, Y., Li, Z., and He, X. DeepFM: A factorization-machine based neural network for CTR prediction. In \textit{IJCAI}, 2017.
+\bibitem[Kallus and Zhou(2018)]{kallus2018continuous}
+Kallus, N. and Zhou, A. Policy evaluation and optimization with continuous treatments. In \textit{AISTATS}, PMLR 84, pp. 1243--1251, 2018.
+\bibitem[Kang and McAuley(2018)]{kang2018sasrec}
+Kang, W.-C. and McAuley, J. Self-attentive sequential recommendation. In \textit{ICDM}, 2018.
+\bibitem[Song et~al.(2019)]{song2019autoint}
+Song, W., Shi, C., Xiao, Z., Duan, Z., Xu, Y., Zhang, M., and Tang, J. AutoInt: Automatic feature interaction learning via self-attentive neural networks. In \textit{CIKM}, 2019.
+\bibitem[Tang and Wang(2018)]{tang2018caser}
+Tang, J. and Wang, K. Personalized top-N sequential recommendation via convolutional sequence embedding. In \textit{WSDM}, 2018.
+\bibitem[Wang et~al.(2017)]{wang2017dcn}
+Wang, R., Fu, B., Fu, G., and Wang, M. Deep \& cross network for ad click predictions. In \textit{ADKDD}, 2017.
+\bibitem[Xu et~al.(2023)]{xu2023causal}
+Xu, S., Ji, J., Li, Y., Ge, Y., Tan, J., and Zhang, Y. Causal inference for recommendation: Foundations, methods and applications. \textit{arXiv:2301.04016}, 2023.
+\bibitem[Yu et~al.(2022)]{yu2022mdp2}
+Yu, S., Liu, Z., Wan, S., Zheng, J., Li, Z., and Zhou, F. MDP$^2$ Forest: A constrained continuous multi-dimensional policy optimization approach for short-video recommendation. In \textit{KDD}, 2022.
+\bibitem[Zhou et~al.(2018)]{zhou2018din}
+Zhou, G. et al. Deep interest network for click-through rate prediction. In \textit{KDD}, 2018.
+\bibitem[Zhou et~al.(2019)]{zhou2019dien}
+Zhou, G. et al. Deep interest evolution network for click-through rate prediction. In \textit{AAAI}, 2019.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Implementation details}\label{app:implementation}
+
+\subsection{Backend models}\label{app:models}
+Wide \& Deep combines a hashed user--category feature with an MLP. DCN uses cross layers, DeepFM adds pairwise factorization and AutoInt applies self-attention to feature fields. All four use user, item and category IDs. DIN pools a user's previous positive interactions with candidate-specific attention. DIEN models how those interests evolve with recurrent units and attention. SASRec uses masked self-attention on item sequences, and Caser uses horizontal and vertical convolutions. These two models score candidates through an item embedding and bias without explicit category or user IDs.
+
+\begin{table}[H]
+ \centering
+ \caption{Model-specific default hyperparameters. All models use embedding dimension 16 and dropout 0.1.}\label{tab:config}
+ \begin{tabular}{lp{0.71\linewidth}}
+ \toprule
+ Model & Architecture settings \\
+ \midrule
+ Wide \& Deep & MLP widths (64, 32), 16,384 hash buckets \\
+ DCN & MLP widths (64, 32), 3 cross layers \\
+ DeepFM & MLP widths (64, 32) \\
+ AutoInt & 2 attention layers, 2 heads \\
+ DIN & MLP widths (64, 32), attention widths (32, 16), history length 10 \\
+ DIEN & MLP widths (64, 32), GRU dimension 16, auxiliary widths (32, 16), auxiliary weight 0.1, history length 10 \\
+ SASRec & 2 attention layers, 2 heads, FFN dimension 32, history length 10 \\
+ Caser & 8 horizontal filters per kernel height, 4 vertical filters, history length 10 \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+All models output an item-level logit $s_\theta(X,i)$. Their primary loss is binary cross-entropy,
+\begin{equation}
+ \mathcal L_{\mathrm{BCE}}=-\frac{1}{M}\sum_{m=1}^M
+ \big[r_m\log\sigma(s_m)+(1-r_m)\log(1-\sigma(s_m))\big],
+\end{equation}
+where $M$ counts displayed training items and $\sigma$ is the sigmoid function. DIEN adds an auxiliary next-behavior loss (weight 0.1), pairing a positive item with a zero-reward item from the same historical slate when available. The backend ranks by predicted probability $\hat p_{ui}=\sigma(s_\theta(X_u,i))$ for user context $X_u$.
+
+\subsection{Training and validation}\label{app:training}
+We cross eight backends with three logging policies and five logging seeds (42, 71, 103, 137 and 211) separately for each protocol. The logging seed varies the displayed training slates. The neural training seed stays at 42. We use AdamW with a learning rate of 0.002, weight decay of $10^{-5}$ and batches of 512 slates. We train for at most five epochs, stopping after two epochs without improvement in validation log loss. Sequence features use earlier positive training events. The implementations draw on \href{https://github.com/datawhalechina/fun-rec/tree/5f7bd84d4403b5f92b6bedbd31e3984ef00a4572/src/funrec/models}{fun-rec} and the \href{https://github.com/FSmisaka/Reasoning4GenRec-Reproduction/blob/a8cdd952b496851fe5de40aec211536f002638c6/src/models/caser.py}{Caser implementation in Reasoning4GenRec-Reproduction}.
+
+In the main experiment, we compute validation loss over all 1,000 candidates per viewer in batches of ten, holding the training history fixed. In the cold-start experiment, we use 107,880 displayed validation records per policy and seed. We freeze the checkpoint with the lowest loss before tuning the rerankers. All five rules then use the same validation pool for each viewer.
+
+\clearpage
+\subsection{KuaiRec data and logging protocols}\label{app:logging-protocols}
+Each video has one primary category. We form chronological pools for each viewer and draw ten videos per pool without replacement under each policy in Table~\ref{tab:exposure}, with $\kappa=50$. Selected videos retain their recorded labels. Evaluation pools stay fixed across policies, seeds, backends and rerankers within each protocol.
+
+\paragraph{Main experiment.}
+The Big Matrix contains 10,300,969 distinct user--video pairs. We use the first 2,575,242 observations after deduplication to construct historical profiles and popularity counts. From the remaining records, we form 158,032 lists for 7,168 users (1,580,320 displays) per policy and seed. Logging uses 31 categories. We sample 1,000 videos without replacement for each of 705 validation users and 706 test users from the Small Matrix, including videos with known feedback but missing timestamps. No evaluation pair appears in the training source. The dates overlap, so the task is static ranking for users with prior interactions.
+
+\paragraph{Item cold start.}
+We use the first quarter of timestamped Small Matrix events for historical counts, keep the earliest eligible observation of each remaining user--video pair and split by global time (70/15/15). Logging uses 30 categories and produces 47,897 training lists (478,970 displays) per policy and seed. We use all eligible videos in each evaluation window up to 1,000 per user. Validation pools have 177--687 candidates (median 356), and test pools have 241--573 (median 353).
+
+\paragraph{Historical counts.}
+We use the first valid numeric tag for each video, with a separate category for missing tags.
+Let $M_{ui}$ count all historical displays of video $i$ to user $u$, including those with negative feedback. Write $m_{uc}=\sum_{i:c(i)=c}M_{ui}$. The historical category profile and two measures of popularity are
+\begin{align}
+ h_{uc}&=\frac{m_{uc}}{\sum_{d=1}^{C}m_{ud}},\qquad
+ g_c=\log\left(1+\sum_u m_{uc}\right),\\
+ q_i&=\log\left(1+\sum_u M_{ui}\right).
+\end{align}
+
+For viewers without a recorded history, we set $h_{uc}=1/C$. Exposure reflects both viewer interests and earlier platform decisions. We hold the historical counts fixed across policies.
+
+\paragraph{From nominal shares to realized counts.}
+Each policy initializes the draw with the same seed and pool identifier. We normalize the weights in equation~\eqref{eq:category} to obtain $\mathbf p_u$.
+For each slate, we draw a latent share vector
+\begin{equation}
+ \widetilde{\mathbf T}\mid u\sim\operatorname{Dirichlet}(\kappa\mathbf p_u),
+ \qquad \mathbb E[\widetilde T_c\mid u]=p_{uc},\quad
+ \operatorname{Var}(\widetilde T_c\mid u)=\frac{p_{uc}(1-p_{uc})}{\kappa+1}.
+\end{equation}
+
+We turn the draw into integer slot counts. If a category has fewer candidates than its allocation requires, we take all available videos and redistribute the remaining slots. Once the allocation fits the pool, we round down and assign the last slots to the largest fractional remainders, breaking ties at random. Both capacity constraints and rounding affect the realized exposure $T_c=n_c/N$.
+
+\paragraph{Drawing items.}
+Within category $c$, we sample $n_c$ distinct items using popularity-weighted sampling without replacement. At a given draw, if $\mathcal A_c'$ is the set of remaining candidates in that category, the selection probability is
+\begin{equation}
+ \Pr(i\mid c,\mathcal A_c')=
+ \frac{\exp(\lambda_q q_i)}{\sum_{j\in\mathcal A_c'}\exp(\lambda_q q_j)},\qquad i\in\mathcal A_c'.
+\end{equation}
+
+We implement this draw by adding independent Gumbel noise to $\lambda_q q_i$ and taking the $n_c$ highest scores. We shuffle the selected videos and keep each video's recorded feedback. Every slate takes the timestamp of the last event in its source pool, so the three policies face the same decision times.
+
+\clearpage
+\subsection{Reranking on a shared checkpoint}\label{app:kuairec-ranking}
+For each category, we center the vector of historical exposure shares across users and scale it to unit length. We apply Ward clustering to form five groups per protocol and hold the mapping fixed across policies and seeds. The eight backends share the same estimated curves and targets for a given policy and seed.
+
+\paragraph{UpliftRec.}
+We rank category profiles by cosine similarity. The 30 nearest profiles supply the response data and the 50 nearest supply propensities, with the viewer's own lists eligible. The propensity denominator includes lists in which the group is absent. We floor propensities at 0.01. For $k>0$, we require five or more lists with exactly $k$ slots in $g$. We set $p_g(0)=0$ by convention. If either required rate is missing or $k=10$, MTEF assigns zero and EHG uses $p_g(1)$ if available, otherwise zero.
+
+\paragraph{\mdp{} Forest.}
+NL and FC use historical shares for the five groups and the log of one plus the historical event count. The treatment is the vector of observed group shares and the outcome is the list hit rate. Each forest averages ten trees of depth two (seed 42). We use a split fraction of 0.2, a penalty weight of 0.5 and disable honest splitting. A viewer can contribute lists to both subsets of a node. The evaluation data used to select $\alpha$ remain separate. With only eleven distinct shares per group, we set minimum support to one.
+
+\paragraph{Weight selection.}
+We maximize mean validation NDCG@10 over ten weights for each method and fit. The grid is $\{0,.002,.005,.01,.025,.05,.1,.2,.4,1\}$. Ties favor the smaller weight. We compute bonuses once, rerank the entire candidate pool and use the same top ten for both test metrics. Tied adjusted scores retain backend order. Tied backend scores retain sampled order in the main experiment and ascending video ID in the cold-start experiment. Choosing zero reproduces the original list.
+
+\subsection{Evaluation and statistical inference}\label{app:paired}
+Recall@10 divides the number of hits in the top ten by the number of positive videos in the pool. NDCG@10 discounts each hit at rank $j$ by $1/\log_2(j+1)$ and normalizes by the best possible top ten in that pool. Both metrics are zero for pools with no positives. We average paired differences across conditions within each viewer, resample viewers 5,000 times and take the 2.5th and 97.5th percentiles. The intervals in Table~\ref{tab:paired-intervals} condition on the fitted checkpoints, logs and selected weights. They exclude uncertainty from retraining and do not adjust for multiple comparisons.
+
+\begin{table}[H]
+\centering
+\caption{Mean change from the matched backend and paired 95\% user intervals ($\times 1{,}000$). The last column counts zero weights among 120 validation selections for each method and protocol.}
+\label{tab:paired-intervals}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr rrr@{}}
+\toprule
+Setting & Method & $\Delta$Recall@10 & 95\% interval & $\Delta$NDCG@10 & 95\% interval & $\alpha=0$\\
+\midrule
+Main & MTEF & $-0.005$ & $[-0.024, +0.014]$ & $+1.485$ & $[+0.961, +1.988]$ & 23 \\
+ & EHG & $+0.023$ & $[+0.003, +0.045]$ & $+2.396$ & $[+1.891, +2.905]$ & 39 \\
+ & NL & $+0.085$ & $[+0.051, +0.117]$ & $+5.353$ & $[+4.396, +6.270]$ & 17 \\
+ & FC & $+0.116$ & $[+0.082, +0.150]$ & $+5.753$ & $[+4.800, +6.729]$ & 22 \\
+\midrule
+Cold start & MTEF & $+0.067$ & $[+0.028, +0.106]$ & $+0.406$ & $[+0.143, +0.680]$ & 18 \\
+ & EHG & $+0.157$ & $[+0.118, +0.196]$ & $+1.262$ & $[+1.005, +1.523]$ & 27 \\
+ & NL & $+0.170$ & $[+0.120, +0.223]$ & $+1.191$ & $[+0.847, +1.540]$ & 24 \\
+ & FC & $+0.125$ & $[+0.078, +0.173]$ & $+1.205$ & $[+0.871, +1.535]$ & 22 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We also compare rerankers directly on the same users. In the main experiment, NL and FC exceeded EHG in NDCG@10 by $2.957$ (95\% interval $[2.087,3.783]$) and $3.357$ ($[2.481,4.192]$), respectively. EHG exceeded MTEF by $0.911$ ($[0.381,1.464]$). FC outscored EHG in 79 of 120 fits, tied in 15 and trailed in 26.
+
+
+\clearpage
+\subsection{Reproducing the matched comparisons}\label{app:matched-repro}
+The \href{https://github.com/FSmisaka/Category_Exposure_Optimization_in_RecSys/tree/19d7a437f3975da7d99ce3563160c008efcd024d}{project snapshot} contains the experiment code and aggregate results. Use KuaiRec 2.0 and the \href{https://github.com/wheels97/MDPP_Forest/tree/13ee9ff593ed0879ca27848b4b52614321daacbf}{forest implementation} specified in the repository. Run the commands below from the project root with a fresh output directory for a new training run.
+
+\paragraph{Main experiment.}
+The \href{https://github.com/FSmisaka/Category_Exposure_Optimization_in_RecSys/tree/19d7a437f3975da7d99ce3563160c008efcd024d/reports/kuairec_big}{training pipeline} reconstructs the user split and verifies the inputs against the archived file hashes. It trains each backend once per condition, saves the scores and checks the identity of each checkpoint before replay. The reference run used Python 3.12.3 and PyTorch 2.14.0 on an RTX 5090.
+\begin{verbatim}
+raw="data/raw/KuaiRec 2.0/data"
+bash reports/kuairec_big/replay.sh "$raw" ../MDPP_Forest-main
+\end{verbatim}
+We use the scores in \path{reports/kuairec_big/reference/results_x1000.csv} and the intervals in \path{paired_x1000.csv}. Both files already use the scale of Table~\ref{tab:kuairec-user-replay}.
+
+\paragraph{Exposure bias and mix diversity.}
+For Table~\ref{tab:backend-leads}, average the unrounded test NDCG@10 scores by policy, backend and method over the five seeds. Count backends for which $\min(\mathrm{NL},\mathrm{FC})>\max(\mathrm{MTEF},\mathrm{EHG})$. For each pair of methods, subtract within backend before taking the median.
+
+The \href{https://github.com/FSmisaka/Category_Exposure_Optimization_in_RecSys/tree/f71905e98e364fb4e19bab74f95dc903b6769aeb/reports/kuairec_big}{supplementary code} uses the same training logs. In \path{reports/kuairec_big}, run \path{swap_coverage/diversity.py} for Table~\ref{tab:mix-variety} and \path{swap_coverage/run.py} for repeated mixes. For Table~\ref{tab:mix-trial}, run \path{replay.sh} in \path{cross-fc} mode to obtain the frozen scores. Follow the \href{https://github.com/FSmisaka/Category_Exposure_Optimization_in_RecSys/tree/f71905e98e364fb4e19bab74f95dc903b6769aeb/reports/kuairec_big/diversity_trial}{subsampling instructions} and use \path{design.csv} and the \path{retuned} rows of \path{pooled.csv}.
+
+\paragraph{Item cold start.}
+The first command generates the logs, trains the backends and evaluates MTEF and EHG. The second loads those same checkpoints to evaluate NL and FC. The final command verifies the saved replay.
+\begin{verbatim}
+python -m src.evaluation.kuairec_report
+python -m src.evaluation.mdp2_report --source-dir ../MDPP_Forest-main
+python -m src.evaluation.mdp2_report --verify-only
+\end{verbatim}
+
+We use the \href{https://github.com/FSmisaka/Category_Exposure_Optimization_in_RecSys/tree/19d7a437f3975da7d99ce3563160c008efcd024d/reports/kuairec_table5}{original checkpoint replay}. We pair rows in \path{reports/kuairec_table5/per_run.csv} by backend, policy and seed, subtract the matching base score, and multiply by 1,000 before display. Its companion \path{intervals_x1000.csv} already uses this scale.
+
+\paragraph{MeanShare.}
+In both sets of per-run results, pair each \path{mean_guided} row with \path{baseline} for the same backend, policy and seed. Subtract before rounding. Table~\ref{tab:target-contrasts} reports the range across five logging seeds. This range describes variation across logs. The intervals for the four response-based methods in Table~\ref{tab:paired-intervals} describe variation across samples of viewers.
+
+\paragraph{Simulations.}
+The companion archive \path{KuaiRec_AB_handoff.zip} contains the simulation code separately from the ranking snapshot. Start from a fresh extraction with Python 3.12, the supplied requirements and a C++17 compiler. Place the pinned forest source in \path{mdpp/CTL} as described in \path{checks/forest_notes.md}. From the extracted \path{KuaiRec_AB} directory, run
+\begin{verbatim}
+bash study/reproduce.sh synthetic
+\end{verbatim}
+In \path{report/tables/synthetic_runs.csv}, filter to backend \path{default} and worlds \path{slope} and \path{joint} for Table~\ref{tab:response-worlds}. The simulation calls MeanShare \path{mean}. Use \path{gradient_runs.csv} and \path{gradient_contrasts.csv} in the same directory for the personalization analysis.
+
+\clearpage
+\section{Detailed experimental results}\label{app:kuairec-details}
+\subsection{Main results by backend}\label{app:big-results}
+The four response-based rerankers share the same backend scores in each block. Bold marks the largest positive gain in each column. The \emph{All} rows average the three logging policies. NL achieved the largest NDCG@10 gain on SASRec and FC on Caser.
+
+\begin{table}[H]
+\centering
+\caption{Main experiment by logging policy and backend ($\times 1{,}000$). Base is the absolute score. Each change averages paired differences over five logging seeds. The final column weights backends equally.}
+\label{tab:kuairec-big-backends}
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Log & Method & W\&D & DCN & DeepFM & AutoInt & DIN & DIEN & SASRec & Caser & Mean\\
+\midrule
+\multicolumn{11}{@{}l}{\textbf{Recall@10}}\\
+U & Base & $29.81$ & $29.78$ & $29.82$ & $29.51$ & $29.75$ & $29.60$ & $25.56$ & $26.65$ & $28.81$ \\
+ & $\Delta$ MTEF & $\mathbf{+0.005}$ & $+0.002$ & $+0.006$ & $+0.004$ & $+0.031$ & $+0.004$ & $+0.119$ & $-0.108$ & $+0.008$ \\
+ & $\Delta$ EHG & $-0.008$ & $-0.001$ & $+0.014$ & $+0.011$ & $+0.005$ & $+0.012$ & $+0.299$ & $-0.020$ & $+0.039$ \\
+ & $\Delta$ NL & $-0.028$ & $\mathbf{+0.065}$ & $+0.081$ & $+0.023$ & $+0.064$ & $+0.075$ & $+0.438$ & $+0.068$ & $+0.098$ \\
+ & $\Delta$ FC & $-0.012$ & $+0.057$ & $\mathbf{+0.111}$ & $\mathbf{+0.039}$ & $\mathbf{+0.070}$ & $\mathbf{+0.089}$ & $\mathbf{+0.644}$ & $\mathbf{+0.229}$ & $\mathbf{+0.153}$ \\
+\addlinespace[2.7pt]
+P & Base & $29.68$ & $29.84$ & $29.89$ & $29.66$ & $29.80$ & $29.74$ & $25.20$ & $26.88$ & $28.84$ \\
+ & $\Delta$ MTEF & $+0.014$ & $+0.006$ & $-0.012$ & $+0.010$ & $+0.012$ & $-0.004$ & $-0.101$ & $-0.157$ & $-0.029$ \\
+ & $\Delta$ EHG & $-0.002$ & $-0.004$ & $-0.008$ & $-0.001$ & $+0.001$ & $-0.013$ & $+0.211$ & $-0.096$ & $+0.011$ \\
+ & $\Delta$ NL & $+0.059$ & $+0.017$ & $\mathbf{+0.003}$ & $\mathbf{+0.044}$ & $\mathbf{+0.028}$ & $-0.008$ & $+0.644$ & $+0.042$ & $+0.104$ \\
+ & $\Delta$ FC & $\mathbf{+0.101}$ & $\mathbf{+0.024}$ & $+0.002$ & $+0.019$ & $+0.013$ & $-0.044$ & $\mathbf{+0.719}$ & $\mathbf{+0.179}$ & $\mathbf{+0.127}$ \\
+\addlinespace[2.7pt]
+P+ & Base & $30.11$ & $30.13$ & $30.14$ & $29.84$ & $29.90$ & $29.81$ & $25.95$ & $27.53$ & $29.18$ \\
+ & $\Delta$ MTEF & $\mathbf{+0.028}$ & $-0.004$ & $+0.011$ & $+0.002$ & $-0.021$ & $\mathbf{+0.063}$ & $-0.016$ & $-0.007$ & $+0.007$ \\
+ & $\Delta$ EHG & $-0.005$ & $-0.002$ & $-0.006$ & $+0.004$ & $+0.016$ & $-0.006$ & $+0.259$ & $-0.099$ & $+0.020$ \\
+ & $\Delta$ NL & $-0.024$ & $\mathbf{+0.009}$ & $+0.027$ & $+0.005$ & $+0.009$ & $-0.013$ & $\mathbf{+0.453}$ & $-0.043$ & $+0.053$ \\
+ & $\Delta$ FC & $+0.000$ & $+0.001$ & $\mathbf{+0.030}$ & $\mathbf{+0.011}$ & $\mathbf{+0.028}$ & $+0.027$ & $+0.369$ & $\mathbf{+0.085}$ & $\mathbf{+0.069}$ \\
+\addlinespace[2.7pt]
+All & $\Delta$ MTEF & $+0.015$ & $+0.001$ & $+0.002$ & $+0.005$ & $+0.007$ & $+0.021$ & $+0.001$ & $-0.090$ & $-0.005$ \\
+ & $\Delta$ EHG & $-0.005$ & $-0.002$ & $+0.000$ & $+0.004$ & $+0.007$ & $-0.002$ & $+0.256$ & $-0.072$ & $+0.023$ \\
+ & $\Delta$ NL & $+0.002$ & $\mathbf{+0.030}$ & $+0.037$ & $\mathbf{+0.024}$ & $+0.034$ & $+0.018$ & $+0.512$ & $+0.022$ & $+0.085$ \\
+ & $\Delta$ FC & $\mathbf{+0.029}$ & $+0.027$ & $\mathbf{+0.048}$ & $+0.023$ & $\mathbf{+0.037}$ & $\mathbf{+0.024}$ & $\mathbf{+0.578}$ & $\mathbf{+0.164}$ & $\mathbf{+0.116}$ \\
+\midrule
+\multicolumn{11}{@{}l}{\textbf{NDCG@10}}\\
+U & Base & $875.03$ & $874.67$ & $876.86$ & $864.47$ & $874.79$ & $871.55$ & $737.86$ & $771.77$ & $843.38$ \\
+ & $\Delta$ MTEF & $+0.171$ & $-0.043$ & $+0.171$ & $-0.180$ & $+0.498$ & $-0.138$ & $+7.954$ & $+3.216$ & $+1.456$ \\
+ & $\Delta$ EHG & $-0.165$ & $-0.008$ & $+0.218$ & $+0.143$ & $+0.091$ & $-0.084$ & $+14.284$ & $+7.883$ & $+2.795$ \\
+ & $\Delta$ NL & $+0.396$ & $\mathbf{+2.456}$ & $+1.564$ & $+1.151$ & $+1.334$ & $+2.539$ & $+22.923$ & $+12.397$ & $+5.595$ \\
+ & $\Delta$ FC & $\mathbf{+1.143}$ & $+2.351$ & $\mathbf{+2.702}$ & $\mathbf{+1.844}$ & $\mathbf{+1.797}$ & $\mathbf{+3.057}$ & $\mathbf{+26.577}$ & $\mathbf{+16.661}$ & $\mathbf{+7.017}$ \\
+\addlinespace[2.7pt]
+P & Base & $871.85$ & $877.82$ & $878.47$ & $869.92$ & $876.82$ & $874.37$ & $722.21$ & $776.47$ & $843.49$ \\
+ & $\Delta$ MTEF & $+0.391$ & $+0.065$ & $-0.126$ & $+0.167$ & $+0.228$ & $+0.000$ & $+12.984$ & $+0.995$ & $+1.838$ \\
+ & $\Delta$ EHG & $+0.367$ & $-0.066$ & $-0.214$ & $+0.113$ & $+0.157$ & $-0.279$ & $+16.459$ & $+5.158$ & $+2.712$ \\
+ & $\Delta$ NL & $+1.645$ & $-0.037$ & $-0.025$ & $\mathbf{+1.017}$ & $\mathbf{+1.030}$ & $-0.149$ & $+37.569$ & $+14.743$ & $+6.974$ \\
+ & $\Delta$ FC & $\mathbf{+2.002}$ & $\mathbf{+0.214}$ & $\mathbf{+0.190}$ & $+0.447$ & $+0.873$ & $-1.010$ & $\mathbf{+38.028}$ & $\mathbf{+21.212}$ & $\mathbf{+7.744}$ \\
+\addlinespace[2.7pt]
+P+ & Base & $883.99$ & $884.33$ & $885.37$ & $871.70$ & $878.79$ & $874.18$ & $746.80$ & $790.03$ & $851.90$ \\
+ & $\Delta$ MTEF & $\mathbf{+0.284}$ & $-0.142$ & $\mathbf{+0.225}$ & $+0.309$ & $-0.635$ & $\mathbf{+0.819}$ & $+7.395$ & $+1.042$ & $+1.162$ \\
+ & $\Delta$ EHG & $-0.035$ & $-0.143$ & $-0.130$ & $-0.130$ & $+0.000$ & $-0.123$ & $+14.641$ & $-0.626$ & $+1.682$ \\
+ & $\Delta$ NL & $-0.705$ & $+0.065$ & $+0.089$ & $\mathbf{+0.371}$ & $+0.093$ & $-0.332$ & $\mathbf{+24.658}$ & $\mathbf{+3.690}$ & $\mathbf{+3.491}$ \\
+ & $\Delta$ FC & $+0.000$ & $\mathbf{+0.094}$ & $+0.180$ & $+0.192$ & $\mathbf{+0.305}$ & $+0.321$ & $+16.223$ & $+2.675$ & $+2.499$ \\
+\addlinespace[2.7pt]
+All & $\Delta$ MTEF & $+0.282$ & $-0.040$ & $+0.090$ & $+0.099$ & $+0.031$ & $+0.227$ & $+9.444$ & $+1.751$ & $+1.485$ \\
+ & $\Delta$ EHG & $+0.056$ & $-0.072$ & $-0.042$ & $+0.042$ & $+0.083$ & $-0.162$ & $+15.128$ & $+4.138$ & $+2.396$ \\
+ & $\Delta$ NL & $+0.445$ & $+0.828$ & $+0.543$ & $\mathbf{+0.846}$ & $+0.819$ & $+0.686$ & $\mathbf{+28.383}$ & $+10.277$ & $+5.353$ \\
+ & $\Delta$ FC & $\mathbf{+1.048}$ & $\mathbf{+0.886}$ & $\mathbf{+1.024}$ & $+0.828$ & $\mathbf{+0.992}$ & $\mathbf{+0.789}$ & $+26.943$ & $\mathbf{+13.516}$ & $\mathbf{+5.753}$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip U = Uniform, P = Preference, P+ = Preference + popularity, All = all three policies.
+\end{table}
+
+\clearpage
+\subsection{Item cold start by backend}\label{app:backend-results}
+We repeat the 120 fits on the chronological split in \appendixlink{app:logging-protocols}{Appendix~\ref*{app:logging-protocols}}. Unseen videos account for 78.57\% of test candidates, up from 2.17\% in the main experiment, but only 4.02\% of the original top ten. Training volume and pool size also change, so we cannot isolate the effect of unseen videos.
+
+MeanShare led on both metrics ($+0.198$ Recall@10 and $+1.314$ NDCG@10, both $\times 1{,}000$). It beat EHG by $0.052$ in mean NDCG@10, although EHG led in three of five seeds (\appendixlink{app:mean-share}{Appendix~\ref*{app:mean-share}}). On SASRec and Caser, EHG improved NDCG@10 in 27 of 30 fits (\appendixlink{app:backend-analysis}{Appendix~\ref*{app:backend-analysis}}).
+
+\begin{table}[H]
+\centering
+\caption{Item cold start by logging policy and backend ($\times 1{,}000$). Base is the absolute score. Each change averages paired differences over five logging seeds. The final column weights backends equally.}
+\label{tab:kuairec-backends}
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Log & Method & W\&D & DCN & DeepFM & AutoInt & DIN & DIEN & SASRec & Caser & Mean\\
+\midrule
+\multicolumn{11}{@{}l}{\textbf{Recall@10}}\\
+U & Base & $63.86$ & $64.23$ & $64.04$ & $63.75$ & $63.92$ & $64.08$ & $61.05$ & $60.41$ & $63.17$ \\
+ & $\Delta$ MTEF & $-0.013$ & $+0.018$ & $+0.003$ & $+0.040$ & $-0.003$ & $+0.032$ & $+0.312$ & $-0.044$ & $+0.043$ \\
+ & $\Delta$ EHG & $+0.009$ & $-0.026$ & $+0.008$ & $+0.015$ & $\mathbf{+0.010}$ & $+0.003$ & $\mathbf{+0.643}$ & $+0.422$ & $+0.135$ \\
+ & $\Delta$ NL & $\mathbf{+0.060}$ & $\mathbf{+0.025}$ & $\mathbf{+0.043}$ & $\mathbf{+0.112}$ & $-0.013$ & $+0.016$ & $+0.509$ & $\mathbf{+0.707}$ & $\mathbf{+0.182}$ \\
+ & $\Delta$ FC & $-0.001$ & $-0.009$ & $+0.020$ & $+0.089$ & $+0.004$ & $\mathbf{+0.036}$ & $+0.632$ & $+0.566$ & $+0.167$ \\
+\addlinespace[2.7pt]
+P & Base & $63.94$ & $64.26$ & $64.03$ & $64.07$ & $64.12$ & $64.08$ & $60.75$ & $60.40$ & $63.21$ \\
+ & $\Delta$ MTEF & $+0.016$ & $-0.024$ & $-0.020$ & $+0.017$ & $+0.043$ & $\mathbf{+0.036}$ & $+0.264$ & $+0.269$ & $+0.075$ \\
+ & $\Delta$ EHG & $+0.036$ & $-0.004$ & $-0.009$ & $-0.010$ & $-0.009$ & $-0.027$ & $\mathbf{+0.722}$ & $\mathbf{+0.778}$ & $+0.185$ \\
+ & $\Delta$ NL & $+0.022$ & $+0.049$ & $\mathbf{+0.191}$ & $+0.043$ & $+0.029$ & $-0.013$ & $+0.574$ & $+0.740$ & $\mathbf{+0.204}$ \\
+ & $\Delta$ FC & $\mathbf{+0.117}$ & $\mathbf{+0.059}$ & $+0.077$ & $\mathbf{+0.078}$ & $\mathbf{+0.130}$ & $-0.026$ & $+0.315$ & $+0.100$ & $+0.106$ \\
+\addlinespace[2.7pt]
+P+ & Base & $63.41$ & $63.28$ & $63.32$ & $63.12$ & $63.46$ & $63.55$ & $59.84$ & $60.05$ & $62.50$ \\
+ & $\Delta$ MTEF & $-0.025$ & $+0.064$ & $+0.020$ & $\mathbf{+0.039}$ & $+0.018$ & $+0.036$ & $+0.354$ & $+0.149$ & $+0.082$ \\
+ & $\Delta$ EHG & $+0.009$ & $+0.016$ & $+0.023$ & $+0.024$ & $+0.015$ & $-0.020$ & $\mathbf{+0.510}$ & $\mathbf{+0.635}$ & $\mathbf{+0.152}$ \\
+ & $\Delta$ NL & $+0.012$ & $\mathbf{+0.138}$ & $\mathbf{+0.046}$ & $-0.029$ & $\mathbf{+0.106}$ & $\mathbf{+0.115}$ & $+0.442$ & $+0.165$ & $+0.124$ \\
+ & $\Delta$ FC & $\mathbf{+0.021}$ & $+0.034$ & $+0.026$ & $+0.038$ & $+0.089$ & $+0.059$ & $+0.464$ & $+0.089$ & $+0.102$ \\
+\addlinespace[2.7pt]
+All & $\Delta$ MTEF & $-0.008$ & $+0.019$ & $+0.001$ & $+0.032$ & $+0.019$ & $+0.035$ & $+0.310$ & $+0.125$ & $+0.067$ \\
+ & $\Delta$ EHG & $+0.018$ & $-0.005$ & $+0.007$ & $+0.010$ & $+0.005$ & $-0.015$ & $\mathbf{+0.625}$ & $\mathbf{+0.612}$ & $+0.157$ \\
+ & $\Delta$ NL & $+0.031$ & $\mathbf{+0.071}$ & $\mathbf{+0.094}$ & $+0.042$ & $+0.041$ & $\mathbf{+0.039}$ & $+0.508$ & $+0.538$ & $\mathbf{+0.170}$ \\
+ & $\Delta$ FC & $\mathbf{+0.046}$ & $+0.028$ & $+0.041$ & $\mathbf{+0.068}$ & $\mathbf{+0.074}$ & $+0.023$ & $+0.470$ & $+0.252$ & $+0.125$ \\
+\midrule
+\multicolumn{11}{@{}l}{\textbf{NDCG@10}}\\
+U & Base & $721.40$ & $725.31$ & $723.82$ & $722.52$ & $721.10$ & $722.66$ & $686.92$ & $672.10$ & $711.98$ \\
+ & $\Delta$ MTEF & $-0.157$ & $+0.073$ & $+0.000$ & $+0.287$ & $+0.020$ & $\mathbf{+0.365}$ & $+1.971$ & $-1.011$ & $+0.193$ \\
+ & $\Delta$ EHG & $+0.047$ & $-0.258$ & $-0.042$ & $+0.127$ & $\mathbf{+0.206}$ & $+0.024$ & $\mathbf{+6.276}$ & $+4.609$ & $+1.374$ \\
+ & $\Delta$ NL & $\mathbf{+0.236}$ & $\mathbf{+0.212}$ & $+0.053$ & $+0.487$ & $-0.041$ & $+0.094$ & $+5.200$ & $\mathbf{+6.596}$ & $+1.605$ \\
+ & $\Delta$ FC & $+0.144$ & $+0.008$ & $\mathbf{+0.182}$ & $\mathbf{+0.680}$ & $-0.002$ & $+0.350$ & $+5.838$ & $+5.813$ & $\mathbf{+1.627}$ \\
+\addlinespace[2.7pt]
+P & Base & $723.46$ & $726.36$ & $724.13$ & $724.66$ & $724.44$ & $723.62$ & $686.03$ & $678.36$ & $713.88$ \\
+ & $\Delta$ MTEF & $+0.053$ & $-0.088$ & $-0.167$ & $+0.146$ & $+0.187$ & $-0.001$ & $+2.022$ & $+1.829$ & $+0.497$ \\
+ & $\Delta$ EHG & $+0.206$ & $-0.019$ & $+0.005$ & $-0.122$ & $-0.052$ & $-0.395$ & $\mathbf{+5.091}$ & $\mathbf{+5.398}$ & $+1.264$ \\
+ & $\Delta$ NL & $+0.118$ & $\mathbf{+0.611}$ & $\mathbf{+1.141}$ & $+0.063$ & $+0.190$ & $-0.062$ & $+4.301$ & $+4.943$ & $\mathbf{+1.413}$ \\
+ & $\Delta$ FC & $\mathbf{+0.676}$ & $+0.362$ & $+0.338$ & $\mathbf{+0.616}$ & $\mathbf{+1.032}$ & $\mathbf{+0.159}$ & $+2.383$ & $+1.935$ & $+0.938$ \\
+\addlinespace[2.7pt]
+P+ & Base & $720.04$ & $718.98$ & $719.35$ & $717.20$ & $720.25$ & $720.65$ & $679.74$ & $679.00$ & $709.40$ \\
+ & $\Delta$ MTEF & $-0.160$ & $+0.226$ & $+0.157$ & $\mathbf{+0.313}$ & $-0.028$ & $+0.134$ & $+2.740$ & $+0.837$ & $+0.527$ \\
+ & $\Delta$ EHG & $-0.028$ & $+0.041$ & $+0.041$ & $+0.069$ & $-0.047$ & $-0.136$ & $\mathbf{+3.689}$ & $\mathbf{+5.567}$ & $\mathbf{+1.150}$ \\
+ & $\Delta$ NL & $+0.045$ & $\mathbf{+0.894}$ & $\mathbf{+0.265}$ & $-0.055$ & $+0.396$ & $+0.667$ & $+3.641$ & $-1.414$ & $+0.555$ \\
+ & $\Delta$ FC & $\mathbf{+0.154}$ & $+0.238$ & $-0.023$ & $+0.210$ & $\mathbf{+0.412}$ & $\mathbf{+0.673}$ & $+3.606$ & $+3.128$ & $+1.050$ \\
+\addlinespace[2.7pt]
+All & $\Delta$ MTEF & $-0.088$ & $+0.070$ & $-0.003$ & $+0.248$ & $+0.060$ & $+0.166$ & $+2.244$ & $+0.551$ & $+0.406$ \\
+ & $\Delta$ EHG & $+0.075$ & $-0.079$ & $+0.001$ & $+0.025$ & $+0.035$ & $-0.169$ & $\mathbf{+5.019}$ & $\mathbf{+5.191}$ & $\mathbf{+1.262}$ \\
+ & $\Delta$ NL & $+0.133$ & $\mathbf{+0.572}$ & $\mathbf{+0.486}$ & $+0.165$ & $+0.182$ & $+0.233$ & $+4.381$ & $+3.375$ & $+1.191$ \\
+ & $\Delta$ FC & $\mathbf{+0.325}$ & $+0.203$ & $+0.165$ & $\mathbf{+0.502}$ & $\mathbf{+0.481}$ & $\mathbf{+0.394}$ & $+3.942$ & $+3.625$ & $+1.205$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip U = Uniform, P = Preference, P+ = Preference + popularity, All = all three policies.
+\end{table}
+
+\clearpage
+\subsection{Training exposure and response coverage}\label{app:category-shares}
+Popularity weighting concentrated displays in a few categories (Figure~\ref{fig:kuairec-category-shares}). In the main experiment, category 28 accounted for 6.75\% of uniform displays and 20.18\% of preference-plus-popularity displays. Its share rose from 6.81\% to 20.09\% in the cold-start experiment.
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth]{kuairec_categories_v3.pdf}
+ \caption{Training displays by original category ID, averaged over five logging seeds. Columns follow decreasing exposure under preference-plus-popularity logging in the main experiment. Hatching marks category 23, which is absent from the cold-start catalog.}
+ \label{fig:kuairec-category-shares}
+\end{figure}
+
+\paragraph{Matched lists.}
+Table~\ref{tab:coverage-v3} counts videos common to two lists drawn from the same training pool with the same seed. Uniform and preference logging have the greatest overlap in both protocols. Adding popularity weights changes more than six of the ten items on average relative to preference logging alone.
+
+\paragraph{Response coverage.}
+We check counts from one to ten in five groups for each of the 1,411 validation and test viewers. A cell $(u,g,k)$ has support if at least five lists from users similar to $u$ contain exactly $k$ videos from group $g$. Coverage is the fraction of the 70,550 cells meeting that threshold in each log, averaged across seeds. This measure weights all counts equally. An actual decision may require two adjacent counts, which depend on the original ranking.
+
+\begin{table}[H]
+\centering
+\caption{Training list overlap and response coverage. U denotes uniform logging, P preference logging and P+ popularity weighting in addition to preference.}
+\label{tab:coverage-v3}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Shared videos out of ten}&\multicolumn{3}{c}{Supported cells (\%)}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Setting & U vs.\ P & P vs.\ P+ & U vs.\ P+ & U & P & P+\\
+\midrule
+Main & 7.33 & 3.54 & 3.26 & 42.59 & 41.19 & 38.35\\
+Cold start & 7.47 & 3.59 & 3.31 & 48.23 & 46.76 & 41.22\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\subsection{How much variety do the training logs retain?}\label{app:mix-variety}
+\paragraph{Counting distinct mixes.}
+For each of the 1,411 viewers, we use the same 30 neighbors as UpliftRec in all 15 logs. We count distinct values of each group's slot count (including zero) and distinct vectors of all five counts. One observation suffices. We average the first measure over groups and both measures over viewers and seeds with equal weights. The forests train on the full log and can draw on observations outside these neighborhoods.
+
+\begin{table}[H]
+\centering
+\caption{Diversity in neighboring viewers' lists. Declines compare the first and last policies using unrounded means.}\label{tab:mix-variety}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Measure & Uniform & Preference & Pref. + pop. & Decline \\
+\midrule
+Slot counts per group & 6.12 & 5.95 & 5.42 & 11.3\% \\
+Five-group mixes & 142.60 & 131.27 & 97.27 & 31.8\% \\
+Mixes at a fixed count (20 lists) & 15.40 & 14.82 & 13.10 & 14.9\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Holding one count and the sample size fixed.}
+We fix a viewer $u$, group $g$ and count $k$ from 1 to 9. For 18,422 such triples covering all 1,411 viewers, every log has at least 20 matching lists among $u$'s neighbors. If $f_j$ of the $M$ matching lists in a log have mix $j$ in the other four groups, the expected number of distinct mixes in 20 draws without replacement is
+\[
+  \sum_{j:f_j>0}\left[1-\frac{\binom{M-f_j}{20}}{\binom{M}{20}}\right].
+\]
+The last row of Table~\ref{tab:mix-variety} averages this expectation equally over combinations and seeds. The decline also holds when we repeat the matching for samples of 5, 10 or 50 lists.
+
+The average number of mixes seen at least five times per neighborhood rose from 15.33 to 17.09 to 20.20. A narrower range of mixes can still give better support for some comparisons.
+
+\paragraph{Reducing variety within the uniform log.}
+For each seed, we shuffle each viewer's lists and select one per block of up to five. Each of the 7,168 viewers contributes the same number of lists across samples, for a total of 34,331 per sample. We take the first list for high variety. For medium and low variety we choose among the first two lists or the whole block, respectively. Giving each mix a random priority shared across blocks favors repeated mixes. We match each group's count distribution to the high-variety sample without using feedback (maximum total variation distance below $0.018$ percentage points).
+
+We refit all four rerankers, using five trees of depth two per forest, and retune $\alpha$ on 705 viewers. We freeze the scores from SASRec, Caser, Wide \& Deep and DeepFM trained under preference logging with and without popularity weights. We average paired differences equally across the 706 test viewers, four backends, two sources of scores and five seeds.
+
+\begin{table}[H]
+\centering
+\caption{Uniform log subsamples. Leads compare NDCG@10 ($\times 1{,}000$) with the mean of MTEF and EHG. The final column averages NL and FC.}\label{tab:mix-trial}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Variety & Counts per group & Five-group mixes & NL lead & FC lead & Mean lead \\
+\midrule
+High & 5.40 & 56.26 & 7.74 & 1.45 & 4.60 \\
+Medium & 5.40 & 53.72 & 5.87 & 1.09 & 3.48 \\
+Low & 5.40 & 46.89 & 5.24 & 3.52 & 4.38 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+As variety fell, NL's lead narrowed at each step while FC's rebounded in the last sample. The mean lead fell from high to low in two of five seeds. The average difference was $0.22$ (high minus low, 95\% interval $[-3.15,3.80]$ from 5,000 paired resamples of users and seeds). With only five seeds, the interval is descriptive. Subsampling reduced variety by 16.7\%, compared with 31.8\% in the main experiment. It also changed which videos appeared, so we cannot isolate the effect of variety.
+
+\clearpage
+\section{Backend results and simulation details}\label{app:mechanism-results}
+\subsection{How often does reranking improve a backend?}\label{app:backend-analysis}
+For each backend, Figure~\ref{fig:backend-wins} counts how often reranking improved test NDCG@10 across 15 combinations of policy and seed. We compare each rule with the original ranking from the same checkpoint. A zero weight counts as a tie. The same test viewers appear in multiple comparisons, so the counts describe consistency across fits. \appendixlink{app:kuairec-details}{Appendix~\ref*{app:kuairec-details}} reports the size of the changes.
+
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth]{kuairec_backend_wins_v3.pdf}
+ \caption{Number of positive NDCG@10 changes out of 15 per cell. Darker cells indicate more frequent improvements. Each panel uses its own backend checkpoints and evaluation pools.}
+ \label{fig:backend-wins}
+\end{figure}
+
+\paragraph{Frequency and magnitude.}
+In the main experiment, FC improved NDCG@10 over Base in 79 of 120 fits, tied in 22 and lost in 19. EHG improved in 43, tied in 39 and lost in 38. MTEF improved in 63, tied in 23 and lost in 34. Table~\ref{tab:backend-subsets} shows how the averages change when we separate the two backends that omit explicit category inputs.
+
+\begin{table}[H]
+\centering
+\caption{Mean NDCG@10 and paired changes ($\times 1{,}000$). Each backend has equal weight within a row. The two subsets are descriptive and were chosen after inspecting the results.}
+\label{tab:backend-subsets}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Setting & Backends & Base & $\Delta$ MTEF & $\Delta$ EHG & $\Delta$ NL & $\Delta$ FC\\
+\midrule
+Main & SASRec, Caser & 757.524 & $+5.598$ & $+9.633$ & $+19.330$ & $+20.229$\\
+& Other six & 875.832 & $+0.115$ & $-0.016$ & $+0.695$ & $+0.928$\\
+\addlinespace[3pt]
+Cold start & SASRec, Caser & 680.359 & $+1.398$ & $+5.105$ & $+3.878$ & $+3.784$\\
+& Other six & 722.220 & $+0.075$ & $-0.019$ & $+0.295$ & $+0.345$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Backend inputs.}
+In the main experiment, NL and FC improved mean NDCG@10 for all six backends with category inputs. DIN and DIEN also use sequences, so sequence modeling alone does not distinguish the two subsets. The backends differ in their inputs, scoring functions and original ranking quality.
+
+\paragraph{Item coverage.}
+We count a candidate as unseen when its video ID never appears in the training log for that policy and seed. We average the fractions of candidate records and original top-ten slots separately across fits. In the main experiment these fractions were 2.17\% and 0\%. In the cold-start experiment they were 78.57\% and 4.02\%. For SASRec and Caser, an unknown item has zero embedding and bias, which gives it a score of 0.5. The other six backends can use its category.
+
+\clearpage
+\subsection{A common exposure target as a benchmark}\label{app:mean-share}
+For each policy and seed, MeanShare uses the average group shares $\bar{\mathbf t}$ across all training lists. The bonus $\bar t_g-k_{ug}/10$ depends on the viewer's original number $k_{ug}$ of slots in group $g$. We tune its weight on the same grid as the other methods. For each seed, we average paired NDCG@10 differences over eight backends and three policies.
+
+\begin{table}[H]
+\centering
+\caption{NDCG@10 gains and paired differences from MeanShare ($\times 1{,}000$). The last column counts seeds with a positive difference. MeanShare gained 1.972 in the main experiment and 1.314 under item cold start. Differences use unrounded scores.}
+\label{tab:target-contrasts}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Setting & Method & vs.\ Base & vs.\ MeanShare & Range vs.\ MeanShare & Wins\\
+\midrule
+Main & MTEF & $+1.485$ & $-0.486$ & $[-1.497,1.488]$ & 1/5\\
+ & EHG & $+2.396$ & $+0.425$ & $[-2.080,3.256]$ & 3/5\\
+ & NL & $+5.353$ & $+3.382$ & $[2.132,4.883]$ & 5/5\\
+ & FC & $+5.753$ & $+3.782$ & $[2.577,5.696]$ & 5/5\\
+\addlinespace[2pt]
+Cold start & MTEF & $+0.406$ & $-0.908$ & $[-1.265,-0.275]$ & 0/5\\
+ & EHG & $+1.262$ & $-0.052$ & $[-0.783,0.230]$ & 3/5\\
+ & NL & $+1.191$ & $-0.124$ & $[-0.986,0.327]$ & 3/5\\
+ & FC & $+1.205$ & $-0.110$ & $[-0.990,0.973]$ & 1/5\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Both forests outperformed MeanShare in all five seeds in the main experiment (Table~\ref{tab:target-contrasts}). Excluding SASRec and Caser reduced the mean advantages to $0.290$ for NL and $0.524$ for FC. Each forest still led in four seeds. Under item cold start, MeanShare had a slightly higher mean gain than any of the four methods.
+
+FC's advantage over MeanShare fell from $5.775$ under uniform logging to $4.041$ with preference weighting and $1.529$ with added popularity weights. Its largest gain over the original ranking came under preference logging, where MeanShare itself gained $3.704$.
+
+\subsection{Response mechanisms and simulation design}\label{app:sim-design}
+\paragraph{Shared design.}
+For each seed (42, 71, 103, 137 and 211), we draw 1,000 user profiles $x_u\sim\mathrm{Dirichlet}(\mathbf{1}_5)$. Let $f_{ug}$ equal one for the largest component of $x_u$ and zero otherwise. For each of 20 training lists per user, we draw shares independently from $\mathrm{Dirichlet}(\mathbf{1}_5)$ and use them as multinomial probabilities for ten slots. Write $k_g$ for the realized number in group $g$ and $\mathbf t=\mathbf k/10$. Conditional on this allocation, we draw a binary response for each displayed video.
+
+\paragraph{Category-level marginal response.}
+In training, the hit probability for a video from group $g$ depends on its group's count and whether that group is the viewer's favorite,
+\[
+ p_{ug}(\mathbf k)=0.48+\beta_{ug}(k_g-1),\qquad
+ \beta_{ug}=\begin{cases}0.032 & f_{ug}=1,\\-0.022 & f_{ug}=0.\end{cases}
+\]
+A group with one slot has hit probability $0.48$ regardless of preference. For $1\le k_g<10$, another slot changes the hit rate by $\beta_{ug}$ and expected group hits by $0.48+2k_g\beta_{ug}$. Only the latter depends on how many slots the group already has. The methods estimate curves or targets from the training lists.
+
+\paragraph{Whole-list composition.}
+All ten videos share a response component determined by the distance to the user's preferred allocation,
+\[
+ \mathbf t^*_u(\eta)=0.2\,\mathbf 1_5+\eta(0.5\,\mathbf f_u-0.1\,\mathbf 1_5),\qquad
+ p_{ug}(\mathbf k)=0.65-0.42\lVert\mathbf t-\mathbf t^*_u(\eta)\rVert_2^2 .
+\]
+Section~\ref{sec:response-mechanisms} uses $\eta=1$. Section~\ref{sec:personalization} varies $\eta$ from zero to one. The population mean ideal share stays at one fifth per group by symmetry.
+
+\clearpage
+\paragraph{Fitting and evaluation.}
+Within a seed, the two environments share profiles, slot assignments, uniform random draws for generating responses and candidate qualities. We refit each estimator when the response function changes. Each user receives ten evaluation candidates per group. Item quality $z_{ui}\sim U[-0.06,0.06]$ enters only at evaluation. The baseline ranks by $z_{ui}$. Given a proposed list $S$, its expected number of positive responses is
+\[
+ H_u(S)=\sum_g k_g(S)\,p_{ug}(\mathbf k(S))+\sum_{i\in S}z_{ui}.
+\]
+All 1,000 viewers contribute training lists. For each method we choose the weight that maximizes mean $H_u$ for the first 500 viewers over the grid in Appendix~\ref{app:kuairec-ranking}. We evaluate on the other 500. Gains are differences in expected hits per list. The environments have different baseline values, so we compare methods within each row of Table~\ref{tab:response-worlds}.
+
+\paragraph{Paired differences across seeds.}
+Table~\ref{tab:paired-mechanisms} compares EHG with each forest on matched simulated users. The sign of both contrasts changes with the response mechanism in all five seeds.
+
+\begin{table}[H]
+\centering
+\caption{EHG minus each forest in expected positives per ten-video list. Each row uses the same 500 simulated test users in both environments.}
+\label{tab:paired-mechanisms}
+\begin{tabular*}{0.91\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Category-level response} & \multicolumn{2}{c}{Whole-list composition}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Seed & EHG $-$ NL & EHG $-$ FC & EHG $-$ NL & EHG $-$ FC\\
+\midrule
+42 & $+0.162$ & $+0.050$ & $-0.267$ & $-0.119$\\
+71 & $+0.234$ & $+0.562$ & $-0.307$ & $-0.221$\\
+103 & $+0.124$ & $+0.174$ & $-0.277$ & $-0.157$\\
+137 & $+0.042$ & $+0.418$ & $-0.191$ & $-0.275$\\
+211 & $+0.436$ & $+0.536$ & $-0.191$ & $-0.159$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Personalization within the whole-list environment}\label{app:personalization}
+For each $\eta$, we refit the forests and estimate new response curves using the same random draws. We shuffle the predicted targets separately within the validation and test sets. For each forest we choose one weight by averaging validation performance across 20 shuffles, then report the average test gain at that weight. Table~\ref{tab:sim-personalization} also includes MeanShare (\appendixlink{app:mean-share}{Appendix~\ref*{app:mean-share}}).
+
+\begin{table}[H]
+\centering
+\caption{Expected extra hits per list over the quality ranking, averaged across five seeds without scaling. The last two columns use shuffled forest targets.}
+\label{tab:sim-personalization}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+$\eta$ & MeanShare & MTEF & EHG & NL & FC & Shuffled NL & Shuffled FC\\
+\midrule
+0 & 0.141 & 0.060 & 0.009 & 0.086 & 0.085 & 0.085 & 0.084\\
+0.25 & 0.139 & 0.061 & 0.014 & 0.093 & 0.091 & 0.080 & 0.081\\
+0.50 & 0.137 & 0.062 & 0.031 & 0.136 & 0.140 & 0.079 & 0.082\\
+0.75 & 0.135 & 0.076 & 0.056 & 0.229 & 0.205 & 0.070 & 0.080\\
+1 & 0.133 & 0.102 & 0.128 & 0.374 & 0.314 & 0.064 & 0.070\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At $\eta=0$, a common target improved on the quality ranking by 0.141 positives per list, more than either forest. At $\eta=0.50$, each forest beat MeanShare in three of five seeds. At $\eta=0.75$ and $1$, both beat MeanShare in all five. The last row is the whole-list environment of Table~\ref{tab:response-worlds}.
+
+\clearpage
+\section{AI usage statement}
+We used ChatGPT and OpenAI Codex to compare assumptions in the literature and explore experimental designs. We also used these tools to write and test code for exposure logging, reranking and simulation, analyze results, prepare figures, and draft and revise parts of the report and poster. As a group, we discussed the suggestions and decided which experiments to run and how to interpret the findings. We take full responsibility for the accuracy and integrity of our work.
+
+\section{Division of work}
+\begin{itemize}
+ \item Hanchen Xu implemented MTEF and EHG, built the evaluation on shared candidate pools and packaged the experiments for reproduction. Xu also prepared the first draft of the poster, most of which the team retained in the final version.
+ \item Yiyao Wang implemented the exposure policies and ranking backends, compared FC targets across training logs and analyzed the diversity of category mixes. Wang revised the poster section \emph{The \mdp{} lead over UpliftRec shrinks as exposure bias grows}.
+ \item Yichi Zhang integrated the NL and FC forests, evaluated their reranking rules and compared the methods across the 120 fits in the main KuaiRec experiment. Zhang revised the methods section of the poster.
+\end{itemize}
+\end{document}
