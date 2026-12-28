@@ -1,0 +1,1209 @@
+{
+  "candidate": "/private/tmp/york_paper_review_01a2b7da/Paper_\u521d\u7a3f_\u5f90\u701a\u81e3_\u738b\u7fbf\u73e7_\u5f20\u4ea6\u5f1b.pdf",
+  "candidate_title": "Causal Methods for Category Exposure Optimization in Recommender Systems",
+  "venue": "NeurIPS",
+  "year": 2026,
+  "ref_year": 2025,
+  "pipeline": "v2.5",
+  "prompt_version": "v4_1",
+  "token_mode": "standard",
+  "venue_noise_info": {
+    "noise_ratio_v": 2.85,
+    "n_reviewers": 3.5
+  },
+  "protocol_audit": {
+    "compliant": true,
+    "status_label": "STANDARD PROTOCOL VERIFIED",
+    "token_mode": "standard",
+    "override_reason": null,
+    "protocol_override_reason": null,
+    "weak_model_override_reason": null,
+    "deviations": [],
+    "k_refs": 10,
+    "permutations": 3,
+    "pipeline": "v2.5",
+    "ref_selection": "topic_matched",
+    "ref_source": "local:refs_NeurIPS_2025",
+    "ref_year": 2025,
+    "vision": true,
+    "independent_dims": true,
+    "pairwise": true,
+    "bidirectional_pairwise": true,
+    "noise_scaling": true,
+    "blinding_audit_passed": true,
+    "offline_isolated": true,
+    "offline_isolation_mode": "hard_sandbox",
+    "prior_protocol_tier": "closed_book",
+    "prior_snapshot_id": null,
+    "prior_cutoff_ts": null,
+    "mean_topic_similarity": 0.0497,
+    "min_topic_similarity": 0.0255,
+    "references": [
+      {
+        "paper_id": "NEURIPS2025_1mILyDyPDf",
+        "title": "MTRec: Learning to Align with User Preferences via Mental Reward Models",
+        "pages": 21,
+        "topic_similarity": 0.1038,
+        "sha256_short": "04ebc33553cd",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_1mILyDyPDf.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/e530ae20f6433b2a24672fd443d3bd14-Paper-Conference.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "NEURIPS2025_3Swbyx5E7U",
+        "title": "TranSUN: A Preemptive Paradigm to Eradicate Retransformation Bias Intrinsically from Regression Models in Recommender Systems",
+        "pages": 37,
+        "topic_similarity": 0.0428,
+        "sha256_short": "a7df8f0f983d",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_3Swbyx5E7U.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/ce3e23a212815cc1f9b7cf2b3490d715-Paper-Conference.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "NEURIPS2025_KlZUwDP0pR",
+        "title": "Tree of Preferences for Diversified Recommendation",
+        "pages": 30,
+        "topic_similarity": 0.0478,
+        "sha256_short": "060f0a3ad850",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_KlZUwDP0pR.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/e41f42c87e0492cdf1673e28fdaf47b2-Paper-Conference.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "NEURIPS2025_PlcH6HJku4",
+        "title": "Counterfactual Implicit Feedback Modeling",
+        "pages": 24,
+        "topic_similarity": 0.0596,
+        "sha256_short": "cdf835aaad49",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_PlcH6HJku4.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/1436e87a58b3e6ac177450bd10721726-Paper-Conference.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "NEURIPS2025_Quo3XadYcZ",
+        "title": "Fine-grained List-wise Alignment for Generative Medication Recommendation",
+        "pages": 25,
+        "topic_similarity": 0.0287,
+        "sha256_short": "b86e7880372d",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_Quo3XadYcZ.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/44a1f7e0a1fe7867f586b10739a0c26a-Paper-Conference.pdf",
+        "tier": "spotlight",
+        "award_name": null
+      },
+      {
+        "paper_id": "NEURIPS2025_cWEssTIwG5",
+        "title": "TV-Rec: Time-Variant Convolutional Filter for Sequential Recommendation",
+        "pages": 29,
+        "topic_similarity": 0.0316,
+        "sha256_short": "a0b06df85462",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_cWEssTIwG5.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/ed31c00af5238b649171d64718c92cb2-Paper-Conference.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "NEURIPS2025_eQ79kT0QY1",
+        "title": "Negative Feedback Really Matters: Signed Dual-Channel Graph Contrastive Learning Framework for Recommendation",
+        "pages": 30,
+        "topic_similarity": 0.0596,
+        "sha256_short": "20a80e53719a",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_eQ79kT0QY1.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/9a92ea37efa0d290bd7015558166c056-Paper-Conference.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "NEURIPS2025_eUXVvpdFzZ",
+        "title": "HPSERec: A Hierarchical Partitioning and Stepwise Enhancement Framework for Long-tailed Sequential Recommendation",
+        "pages": 24,
+        "topic_similarity": 0.0504,
+        "sha256_short": "6c3112965af6",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_eUXVvpdFzZ.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/a6b3466b787dbfc4fadd9a611c9ee40b-Paper-Conference.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "NEURIPS2025_tmtUA2X57D",
+        "title": "Graph-Theoretic Insights into Bayesian Personalized Ranking for Recommendation",
+        "pages": 29,
+        "topic_similarity": 0.0255,
+        "sha256_short": "df245a0ff2a5",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_tmtUA2X57D.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/e749a0c356ab5b726611d45245acd964-Paper-Conference.pdf",
+        "tier": "poster",
+        "award_name": null
+      },
+      {
+        "paper_id": "NEURIPS2025_xKmlBQhgI4",
+        "title": "Path-Enhanced Contrastive Learning for Recommendation",
+        "pages": 27,
+        "topic_similarity": 0.0469,
+        "sha256_short": "49e563ce4ba1",
+        "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_xKmlBQhgI4.pdf",
+        "provenance": "official_proceedings",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/7cb33a355bbe68305e02a080ad4eb86a-Paper-Conference.pdf",
+        "tier": "spotlight",
+        "award_name": null
+      }
+    ],
+    "provenance_counts": {
+      "official_proceedings": 10
+    },
+    "sanity_check": {
+      "status": "warn",
+      "verdict": "INCONCLUSIVE",
+      "passed": true,
+      "verified": false,
+      "blocked": false,
+      "strict_gate": true,
+      "alpha": 0.05,
+      "model_classification": [
+        {
+          "spec": "codex:gpt-5.6-luna",
+          "tier": "frontier",
+          "blocked": false,
+          "reason": "'codex:gpt-5.6-luna' matches a recommended frontier evaluation model family"
+        }
+      ],
+      "alignment": {
+        "available": true,
+        "n_scored_peers": 10,
+        "n_pairs": 16,
+        "concordant_pairs": 5,
+        "tied_pairs": 0,
+        "discordant_pairs": 11,
+        "concordance": 0.3125,
+        "somers_d": -0.375,
+        "p_value_upper": 0.7777777777777778,
+        "p_value_lower": 0.24444444444444444,
+        "exact_permutation": true,
+        "n_permutations_evaluated": 45,
+        "expected_concordance": null,
+        "noise_adjusted_ratio": null,
+        "noise_benchmark_source": "unavailable",
+        "tier_counts": {
+          "poster": 8,
+          "spotlight": 2
+        },
+        "tier_mean_ranks": {
+          "spotlight": 6.67,
+          "poster": 5.21
+        },
+        "rank_gap": -1.46,
+        "contrast_label": "Spotlight vs. Poster/Main",
+        "min_group_size": 2
+      },
+      "summary": "Peer alignment inconclusive (Spotlight vs. Poster/Main): 31.2% concordance (5/16 pairs, Somers' D=-0.38, exact perm p_upper=0.7778, p_lower=0.2444).",
+      "summary_zh": "Peer \u5c42\u7ea7\u5bf9\u9f50\u672a\u8fbe\u663e\u8457\uff08Spotlight vs. Poster/Main\uff09\uff1a\u4e00\u81f4\u7387 31.2%\uff085/16 pairs\uff0cSomers' D=-0.38\uff0cexact perm p_upper=0.7778\uff0cp_lower=0.2444\uff09\u3002"
+    },
+    "peer_alignment": {
+      "available": true,
+      "n_scored_peers": 10,
+      "n_pairs": 16,
+      "concordant_pairs": 5,
+      "tied_pairs": 0,
+      "discordant_pairs": 11,
+      "concordance": 0.3125,
+      "somers_d": -0.375,
+      "p_value_upper": 0.7777777777777778,
+      "p_value_lower": 0.24444444444444444,
+      "exact_permutation": true,
+      "n_permutations_evaluated": 45,
+      "expected_concordance": null,
+      "noise_adjusted_ratio": null,
+      "noise_benchmark_source": "unavailable",
+      "tier_counts": {
+        "poster": 8,
+        "spotlight": 2
+      },
+      "tier_mean_ranks": {
+        "spotlight": 6.67,
+        "poster": 5.21
+      },
+      "rank_gap": -1.46,
+      "contrast_label": "Spotlight vs. Poster/Main",
+      "min_group_size": 2
+    },
+    "ref_venue": "NeurIPS"
+  },
+  "sanity_check": {
+    "status": "warn",
+    "verdict": "INCONCLUSIVE",
+    "passed": true,
+    "verified": false,
+    "blocked": false,
+    "strict_gate": true,
+    "alpha": 0.05,
+    "model_classification": [
+      {
+        "spec": "codex:gpt-5.6-luna",
+        "tier": "frontier",
+        "blocked": false,
+        "reason": "'codex:gpt-5.6-luna' matches a recommended frontier evaluation model family"
+      }
+    ],
+    "alignment": {
+      "available": true,
+      "n_scored_peers": 10,
+      "n_pairs": 16,
+      "concordant_pairs": 5,
+      "tied_pairs": 0,
+      "discordant_pairs": 11,
+      "concordance": 0.3125,
+      "somers_d": -0.375,
+      "p_value_upper": 0.7777777777777778,
+      "p_value_lower": 0.24444444444444444,
+      "exact_permutation": true,
+      "n_permutations_evaluated": 45,
+      "expected_concordance": null,
+      "noise_adjusted_ratio": null,
+      "noise_benchmark_source": "unavailable",
+      "tier_counts": {
+        "poster": 8,
+        "spotlight": 2
+      },
+      "tier_mean_ranks": {
+        "spotlight": 6.67,
+        "poster": 5.21
+      },
+      "rank_gap": -1.46,
+      "contrast_label": "Spotlight vs. Poster/Main",
+      "min_group_size": 2
+    },
+    "summary": "Peer alignment inconclusive (Spotlight vs. Poster/Main): 31.2% concordance (5/16 pairs, Somers' D=-0.38, exact perm p_upper=0.7778, p_lower=0.2444).",
+    "summary_zh": "Peer \u5c42\u7ea7\u5bf9\u9f50\u672a\u8fbe\u663e\u8457\uff08Spotlight vs. Poster/Main\uff09\uff1a\u4e00\u81f4\u7387 31.2%\uff085/16 pairs\uff0cSomers' D=-0.38\uff0cexact perm p_upper=0.7778\uff0cp_lower=0.2444\uff09\u3002"
+  },
+  "peer_alignment": {
+    "available": true,
+    "n_scored_peers": 10,
+    "n_pairs": 16,
+    "concordant_pairs": 5,
+    "tied_pairs": 0,
+    "discordant_pairs": 11,
+    "concordance": 0.3125,
+    "somers_d": -0.375,
+    "p_value_upper": 0.7777777777777778,
+    "p_value_lower": 0.24444444444444444,
+    "exact_permutation": true,
+    "n_permutations_evaluated": 45,
+    "expected_concordance": null,
+    "noise_adjusted_ratio": null,
+    "noise_benchmark_source": "unavailable",
+    "tier_counts": {
+      "poster": 8,
+      "spotlight": 2
+    },
+    "tier_mean_ranks": {
+      "spotlight": 6.67,
+      "poster": 5.21
+    },
+    "rank_gap": -1.46,
+    "contrast_label": "Spotlight vs. Poster/Main",
+    "min_group_size": 2
+  },
+  "reference_pool": [
+    {
+      "paper_id": "NEURIPS2025_1mILyDyPDf",
+      "title": "MTRec: Learning to Align with User Preferences via Mental Reward Models",
+      "pages": 21,
+      "topic_similarity": 0.1038,
+      "sha256_short": "04ebc33553cd",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_1mILyDyPDf.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/e530ae20f6433b2a24672fd443d3bd14-Paper-Conference.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "NEURIPS2025_3Swbyx5E7U",
+      "title": "TranSUN: A Preemptive Paradigm to Eradicate Retransformation Bias Intrinsically from Regression Models in Recommender Systems",
+      "pages": 37,
+      "topic_similarity": 0.0428,
+      "sha256_short": "a7df8f0f983d",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_3Swbyx5E7U.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/ce3e23a212815cc1f9b7cf2b3490d715-Paper-Conference.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "NEURIPS2025_KlZUwDP0pR",
+      "title": "Tree of Preferences for Diversified Recommendation",
+      "pages": 30,
+      "topic_similarity": 0.0478,
+      "sha256_short": "060f0a3ad850",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_KlZUwDP0pR.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/e41f42c87e0492cdf1673e28fdaf47b2-Paper-Conference.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "NEURIPS2025_PlcH6HJku4",
+      "title": "Counterfactual Implicit Feedback Modeling",
+      "pages": 24,
+      "topic_similarity": 0.0596,
+      "sha256_short": "cdf835aaad49",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_PlcH6HJku4.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/1436e87a58b3e6ac177450bd10721726-Paper-Conference.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "NEURIPS2025_Quo3XadYcZ",
+      "title": "Fine-grained List-wise Alignment for Generative Medication Recommendation",
+      "pages": 25,
+      "topic_similarity": 0.0287,
+      "sha256_short": "b86e7880372d",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_Quo3XadYcZ.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/44a1f7e0a1fe7867f586b10739a0c26a-Paper-Conference.pdf",
+      "tier": "spotlight",
+      "award_name": null
+    },
+    {
+      "paper_id": "NEURIPS2025_cWEssTIwG5",
+      "title": "TV-Rec: Time-Variant Convolutional Filter for Sequential Recommendation",
+      "pages": 29,
+      "topic_similarity": 0.0316,
+      "sha256_short": "a0b06df85462",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_cWEssTIwG5.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/ed31c00af5238b649171d64718c92cb2-Paper-Conference.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "NEURIPS2025_eQ79kT0QY1",
+      "title": "Negative Feedback Really Matters: Signed Dual-Channel Graph Contrastive Learning Framework for Recommendation",
+      "pages": 30,
+      "topic_similarity": 0.0596,
+      "sha256_short": "20a80e53719a",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_eQ79kT0QY1.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/9a92ea37efa0d290bd7015558166c056-Paper-Conference.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "NEURIPS2025_eUXVvpdFzZ",
+      "title": "HPSERec: A Hierarchical Partitioning and Stepwise Enhancement Framework for Long-tailed Sequential Recommendation",
+      "pages": 24,
+      "topic_similarity": 0.0504,
+      "sha256_short": "6c3112965af6",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_eUXVvpdFzZ.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/a6b3466b787dbfc4fadd9a611c9ee40b-Paper-Conference.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "NEURIPS2025_tmtUA2X57D",
+      "title": "Graph-Theoretic Insights into Bayesian Personalized Ranking for Recommendation",
+      "pages": 29,
+      "topic_similarity": 0.0255,
+      "sha256_short": "df245a0ff2a5",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_tmtUA2X57D.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/e749a0c356ab5b726611d45245acd964-Paper-Conference.pdf",
+      "tier": "poster",
+      "award_name": null
+    },
+    {
+      "paper_id": "NEURIPS2025_xKmlBQhgI4",
+      "title": "Path-Enhanced Contrastive Learning for Recommendation",
+      "pages": 27,
+      "topic_similarity": 0.0469,
+      "sha256_short": "49e563ce4ba1",
+      "source_path": "/private/tmp/york_paper_review_01a2b7da/refs_NeurIPS_2025/NEURIPS2025_xKmlBQhgI4.pdf",
+      "provenance": "official_proceedings",
+      "source_url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/7cb33a355bbe68305e02a080ad4eb86a-Paper-Conference.pdf",
+      "tier": "spotlight",
+      "award_name": null
+    }
+  ],
+  "calibration": {
+    "p_accept": 0.30436248845270875,
+    "ci_low": 0.1116772362987995,
+    "ci_high": 0.6469194775437623,
+    "p_oracle": 0.30436248845270875,
+    "oracle_ci_low": 0.1116772362987995,
+    "oracle_ci_high": 0.6469194775437623,
+    "p_single_shot": 0.3067661268105052,
+    "single_shot_ci_low": 0.1776361140413513,
+    "single_shot_ci_high": 0.5092407055278395,
+    "ci_level": 0.9,
+    "venue_accept_rate": 0.258,
+    "venue_noise_gamma": 0.969852984407789,
+    "recency_logit_offset": -0.45,
+    "p_listwise": 0.6224896596288196,
+    "p_pairwise": 0.06226685998878038,
+    "p_listwise_single_shot": 0.49383526578324677,
+    "p_pairwise_single_shot": 0.13272832478832186,
+    "alpha_pw": 0.35,
+    "alpha_pw_requested": 0.35,
+    "expected_scientific_contribution": 0.6284,
+    "value_percentile": 0.4667,
+    "credibility_percentile": 0.9617,
+    "value_credibility_gap": 0.495,
+    "toy_guard_factor": 0.7373,
+    "support_warnings": [],
+    "conflict_diagnostics": {
+      "llr_listwise": 1.4817,
+      "llr_pairwise_raw": -0.3707,
+      "llr_pairwise_effective": -0.3707,
+      "llr_gap": 1.8524,
+      "swap_consistency_rate": 1.0,
+      "stage_b_condorcet_3cycles": 0,
+      "escalated_to_isolated_c": true,
+      "escalation_reasons": [
+        "v41_full_3step_arbitration",
+        "value_credibility_gap(|r_V - r_H|=0.50>=0.30)",
+        "stage_b_c_disagreement(|r_ov - pw|=0.40)"
+      ],
+      "ci_inflation_factor": 1.15
+    },
+    "positioning": {
+      "tier_key": "borderline_accept",
+      "tier_index": 2,
+      "label": "Borderline Accept",
+      "short_label": "Borderline Acc.",
+      "label_zh": "\u8fb9\u7f18\u5f55\u7528",
+      "color": "#2563eb",
+      "summary": "Right around the venue cutoff; outcome will depend heavily on reviewer assignment and rebuttal execution.",
+      "llr_vs_prior": 0.2298,
+      "single_shot_llr_vs_prior": 0.2411,
+      "lift_vs_prior": 1.18,
+      "odds_ratio_vs_prior": 1.258,
+      "venue_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.11643456535323887,
+        "borderline_accept": 0.2898861182570496,
+        "accept": 0.5687434746455622,
+        "strong_accept": 0.7579249884988633
+      },
+      "single_shot_cutoffs": {
+        "reject": 0.0,
+        "borderline_reject": 0.1814744620720795,
+        "borderline_accept": 0.2980942010054319,
+        "accept": 0.4609820771773096,
+        "strong_accept": 0.5850672506727472
+      },
+      "veto_capped": false,
+      "stage2_capped": false
+    },
+    "borda_mean": 0.777778,
+    "bayes_decision": {
+      "decision": 0,
+      "threshold": 0.5,
+      "expected_risk_accept": 0.695638,
+      "expected_risk_reject": 0.304362
+    }
+  },
+  "ranking": {
+    "candidate_key": "CAND_Paper_\u521d\u7a3f_\u5f90\u701a\u81e3_\u738b\u7fbf\u73e7_\u5f20\u4ea6\u5f1b",
+    "model": "codex-cli:gpt-5.6-luna",
+    "k_refs": 10,
+    "n_permutations": 3,
+    "dim_percentiles": {
+      "novelty": 0.4666666666666667,
+      "methodology": 0.9333333333333333,
+      "experiments": 1.0,
+      "clarity": 0.5666666666666667,
+      "veto_resistance": 1.0,
+      "overall": 0.7
+    },
+    "dim_mean_ranks": {
+      "novelty": 6.333333333333333,
+      "methodology": 1.6666666666666667,
+      "experiments": 1.0,
+      "clarity": 5.333333333333333,
+      "veto_resistance": 1.0,
+      "overall": 4.0
+    },
+    "pl_theta_candidate": 1.3436513903538425,
+    "pl_margin": 1.4780165293892267,
+    "pl_margin_weighted": 0.8195544475584317,
+    "rel_score_candidate": 0.0,
+    "rel_score_ref_mean": 0.0,
+    "rel_score_ref_std": 1.0,
+    "rel_score_z": 0.0,
+    "perm_std_overall": 0.10000000000000003,
+    "borda_mean": 0.7777777777777778,
+    "borda_bin_num": 140,
+    "borda_bin_denom": 180,
+    "per_perm_overall_pct": [
+      0.6,
+      0.7,
+      0.8
+    ],
+    "candidate_rationales": [
+      "The strongest methodological study of regime-dependent policy choice, with unusually direct controls and mechanism-matched simulations, but limited paradigm novelty and replay-based causal scope cap its ceiling.",
+      "The work offers unusually disciplined mechanism-matched comparisons and useful boundary findings, but its algorithmic novelty and real-platform causal reach are more limited than the higher-consequence advances.",
+      "The strongest conditional policy-learning contribution, with careful matched controls and an informative mechanism boundary, but its key causal effects remain simulated or obscured by fixed replay feedback."
+    ],
+    "ref_ordered_keys": [
+      "NEURIPS2025_3Swbyx5E7U",
+      "NEURIPS2025_PlcH6HJku4",
+      "NEURIPS2025_1mILyDyPDf",
+      "NEURIPS2025_Quo3XadYcZ",
+      "NEURIPS2025_eQ79kT0QY1",
+      "NEURIPS2025_tmtUA2X57D",
+      "NEURIPS2025_cWEssTIwG5",
+      "NEURIPS2025_eUXVvpdFzZ",
+      "NEURIPS2025_KlZUwDP0pR",
+      "NEURIPS2025_xKmlBQhgI4"
+    ],
+    "ref_mean_ranks_overall": {
+      "NEURIPS2025_1mILyDyPDf": 3.333,
+      "NEURIPS2025_3Swbyx5E7U": 1.0,
+      "NEURIPS2025_KlZUwDP0pR": 9.333,
+      "NEURIPS2025_PlcH6HJku4": 2.667,
+      "NEURIPS2025_Quo3XadYcZ": 3.667,
+      "NEURIPS2025_cWEssTIwG5": 7.0,
+      "NEURIPS2025_eQ79kT0QY1": 5.667,
+      "NEURIPS2025_eUXVvpdFzZ": 7.0,
+      "NEURIPS2025_tmtUA2X57D": 5.667,
+      "NEURIPS2025_xKmlBQhgI4": 9.667
+    },
+    "ref_pl_thetas": {
+      "NEURIPS2025_1mILyDyPDf": -0.479254,
+      "NEURIPS2025_3Swbyx5E7U": 2.177702,
+      "NEURIPS2025_KlZUwDP0pR": -1.214372,
+      "NEURIPS2025_PlcH6HJku4": 0.463261,
+      "NEURIPS2025_Quo3XadYcZ": 0.011532,
+      "NEURIPS2025_cWEssTIwG5": 0.177203,
+      "NEURIPS2025_eQ79kT0QY1": -0.900222,
+      "NEURIPS2025_eUXVvpdFzZ": -0.293968,
+      "NEURIPS2025_tmtUA2X57D": -0.580912,
+      "NEURIPS2025_xKmlBQhgI4": -0.704622
+    },
+    "champion_delta": 0.0,
+    "veto_delta": 0.0,
+    "screening_certificate": null,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_latency_s": 368.108,
+    "has_rel_scores": false,
+    "per_perm_borda_means": [
+      0.8166666666666665,
+      0.7666666666666666,
+      0.75
+    ],
+    "cycle_diagnostics": {
+      "novelty": {
+        "condorcet_3cycles": 0,
+        "curl_energy_ratio": 0.1925,
+        "grad_energy_ratio": 0.8075,
+        "perm_pair_disagreement_rate": 0.2182
+      },
+      "methodology": {
+        "condorcet_3cycles": 1,
+        "curl_energy_ratio": 0.1838,
+        "grad_energy_ratio": 0.8162,
+        "perm_pair_disagreement_rate": 0.3818
+      },
+      "experiments": {
+        "condorcet_3cycles": 0,
+        "curl_energy_ratio": 0.1613,
+        "grad_energy_ratio": 0.8387,
+        "perm_pair_disagreement_rate": 0.3091
+      },
+      "clarity": {
+        "condorcet_3cycles": 1,
+        "curl_energy_ratio": 0.2519,
+        "grad_energy_ratio": 0.7481,
+        "perm_pair_disagreement_rate": 0.7273
+      },
+      "veto_resistance": {
+        "condorcet_3cycles": 1,
+        "curl_energy_ratio": 0.1816,
+        "grad_energy_ratio": 0.8184,
+        "perm_pair_disagreement_rate": 0.2182
+      },
+      "overall": {
+        "condorcet_3cycles": 0,
+        "curl_energy_ratio": 0.1721,
+        "grad_energy_ratio": 0.8279,
+        "perm_pair_disagreement_rate": 0.2545
+      }
+    }
+  },
+  "dossier": {
+    "prompt_version": "v4_1",
+    "research_area": "Recommender policy learning",
+    "paper_core_claim": "The manuscript compares category-level response estimation and whole-list target-mix learning for reranking ten-video recommendation lists under varying exposure logs. On KuaiRec replay and controlled simulations, whole-list forests generally improve over MeanShare and category-level baselines when list composition affects responses across groups, while Expected Hit Gain is strongest when repetition effects remain within one group.",
+    "routing_hypotheses": {
+      "is_benchmark_paper": false,
+      "contribution_type": "strict_novelty_ruler",
+      "evidence_paradigm": "hybrid",
+      "compute_regime": "light_or_medium_compute",
+      "rationale": "The primary contribution is an empirical comparison and diagnostic framework for exposure logging, category-level response estimation, and whole-list target learning, rather than a released benchmark. It combines KuaiRec replay experiments with controlled simulations and formal identification conditions.",
+      "overridable_with_evidence": true
+    },
+    "routing": {
+      "is_benchmark_paper": false,
+      "contribution_type": "strict_novelty_ruler",
+      "evidence_paradigm": "hybrid",
+      "compute_regime": "light_or_medium_compute",
+      "rationale": "The primary contribution is an empirical comparison and diagnostic framework for exposure logging, category-level response estimation, and whole-list target learning, rather than a released benchmark. It combines KuaiRec replay experiments with controlled simulations and formal identification conditions.",
+      "overridable_with_evidence": true
+    },
+    "prior_baseline_context": {
+      "prior_intuition": "Prior methods either estimate response changes within categories or learn user-specific exposure allocations from whole-list outcomes; MeanShare represents a common target mix derived from average logged shares. Logged recommendation data are recognized as confounded by user history, candidate pools, and selective exposure.",
+      "claimed_breakthrough_delta": "The manuscript reports when whole-list forests outperform category-level UpliftRec variants and MeanShare, and when category-level Expected Hit Gain remains preferable, as exposure selectivity, cross-group effects, and heterogeneity in viewer preferences change."
+    },
+    "claims": [
+      {
+        "id": "C1",
+        "statement": "Across eight ranking backends, three logging policies, and five seeds, the FC and NL forest variants generally improve NDCG@10 relative to MeanShare and the UpliftRec variants; FC has the largest aggregate mean gains, with Recall@10 +0.116 and NDCG@10 +5.753 after scores are multiplied by 1,000.",
+        "scope": "KuaiRec replay using 158,032 training lists per seed, 1,411 evaluation users split into 705 validation and 706 test users, 1,000 sampled candidate videos per viewer, eight backends, three logging policies, and five logging seeds.",
+        "assumptions": [
+          "The fixed replay feedback is an adequate evaluation outcome for ranking candidates.",
+          "The fitted models and rerankers use the same candidate pools and checkpoint-selection protocol."
+        ],
+        "dependencies": [
+          "C2"
+        ],
+        "source_spans": [
+          "Sec. 5.1",
+          "Sec. 5.3",
+          "Table 3"
+        ]
+      },
+      {
+        "id": "C2",
+        "statement": "The aggregate FC advantage over EHG is +3.357 NDCG@10 points on the manuscript's \u00d71,000 scale, with a 95% interval of [2.481, 4.192], while EHG exceeds MTEF by +0.911 with a 95% interval of [0.381, 1.464].",
+        "scope": "Mean comparisons across test users, five seeds, and eight backends in the main KuaiRec experiment, using paired differences and conditional resampling intervals.",
+        "assumptions": [
+          "Paired differences across users, seeds, and backends are the reported aggregation unit.",
+          "The conditional intervals account for test-user resampling conditional on fitted models."
+        ],
+        "dependencies": [
+          "C1"
+        ],
+        "source_spans": [
+          "Sec. 5.1",
+          "Sec. 5.3",
+          "Appendix A.5"
+        ]
+      },
+      {
+        "id": "C3",
+        "statement": "As logging becomes more selective, the median NDCG@10 lead of both forest variants over MTEF and EHG decreases: under uniform, preference, and preference-plus-popularity logging, FC leads EHG by 2.421, 0.560, and 0.316 respectively, while the numbers of policies where both forests beat both UpliftRec variants are 8/8, 6/8, and 4/8.",
+        "scope": "Eight backends, five seeds per backend, and three logging policies; exposure selectivity is induced through familiarity and category/video popularity weights.",
+        "assumptions": [
+          "Median paired backend differences summarize the effect of the logging-policy comparison.",
+          "The logging policies preserve the intended comparison while changing exposure concentration."
+        ],
+        "dependencies": [
+          "C1"
+        ],
+        "source_spans": [
+          "Sec. 5.2",
+          "Sec. 5.4",
+          "Figure 2",
+          "Table 4"
+        ]
+      },
+      {
+        "id": "C4",
+        "statement": "In simulations, EHG performs best when repetition affects videos within the same group, whereas forests lead when the full list mix affects every video's hit probability; at maximum viewer preference variation, matching forest targets to viewers adds 0.311 expected hits for NL and 0.245 for FC over shuffled targets.",
+        "scope": "Twenty randomized training lists per 1,000 simulated viewers, five seeds, known response probabilities, 500 viewers for tuning and 500 for evaluation, with preference variation parameter eta ranging from 0 to 1.",
+        "assumptions": [
+          "The simulated response mechanisms correctly represent category-level and whole-list effects.",
+          "The population mean target mix remains fixed while viewer-specific ideal mixes vary."
+        ],
+        "dependencies": [
+          "C1",
+          "C3"
+        ],
+        "source_spans": [
+          "Sec. 5.5",
+          "Sec. 5.6",
+          "Table 5",
+          "Figure 3",
+          "Appendix C.3",
+          "Appendix C.4"
+        ]
+      }
+    ],
+    "internal_counterfactual_comparisons": [
+      {
+        "claim_id": "C1",
+        "baseline_type": "strong_prior",
+        "baseline_description": "UpliftRec EHG and MTEF, which estimate category/group response changes from adjacent exposure counts.",
+        "matched_constraints": "Same KuaiRec candidates, fitted backend scores, ten-item lists, logging policy, seed, validation tuning, and evaluation protocol.",
+        "metric": "NDCG@10",
+        "baseline_value": "EHG baseline value not separately tabulated in the visible text",
+        "proposed_value": "FC relative to EHG: +3.357 on the \u00d71,000 scale",
+        "net_delta_summary": "+3.357; 95% interval [2.481, 4.192]",
+        "pareto_axes": {
+          "quality_delta": "+3.357 NDCG@10 \u00d71,000 relative to EHG",
+          "latency_log_ratio": "N/A",
+          "compute_delta": "N/A",
+          "memory_delta": "N/A",
+          "robustness_delta": "FC's mean lead over EHG was 4.221 under uniform logging, 5.033 under preference logging, and 0.817 under preference-plus-popularity logging",
+          "voi_exclusion_note": "N/A"
+        },
+        "source_spans": [
+          "Sec. 5.3",
+          "Sec. 5.4",
+          "Table 4"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "baseline_type": "naive_one_line",
+        "baseline_description": "MeanShare, which assigns every viewer the average realized training-list mix for the policy and seed.",
+        "matched_constraints": "Same eight backends, three logging policies, five seeds, candidate pools, validation procedure, and replay labels.",
+        "metric": "NDCG@10",
+        "baseline_value": "MeanShare aggregate improvement over original ranking: +1.972 on the \u00d71,000 scale",
+        "proposed_value": "FC aggregate improvement over original ranking: +5.753 on the \u00d71,000 scale",
+        "net_delta_summary": "FC gained another +3.782 over MeanShare using unrounded scores",
+        "pareto_axes": {
+          "quality_delta": "+3.782 NDCG@10 \u00d71,000 over MeanShare",
+          "latency_log_ratio": "N/A",
+          "compute_delta": "N/A",
+          "memory_delta": "N/A",
+          "robustness_delta": "FC beat MeanShare across the three aggregate logging-policy columns in Table 3",
+          "voi_exclusion_note": "N/A"
+        },
+        "source_spans": [
+          "Sec. 4.3",
+          "Sec. 5.3",
+          "Table 3"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "baseline_type": "same_budget",
+        "baseline_description": "FC and NL compared with MTEF and EHG under the same backend, logging policy, seed, and ten-item ranking budget.",
+        "matched_constraints": "Five seeds per backend and the same candidate pool, ranking scores, evaluation users, and NDCG@10 evaluation.",
+        "metric": "Median paired NDCG@10 gap, \u00d71,000",
+        "baseline_value": "EHG and MTEF are directly represented in the paired gaps; exact raw baseline scores are not visible",
+        "proposed_value": "FC\u2212EHG median gaps: 2.421, 0.560, and 0.316 for uniform, preference, and preference-plus-popularity logging",
+        "net_delta_summary": "The FC\u2212EHG median gap decreases from 2.421 to 0.560 to 0.316 as logging becomes more selective",
+        "pareto_axes": {
+          "quality_delta": "2.421, 0.560, and 0.316 NDCG@10 \u00d71,000",
+          "latency_log_ratio": "N/A",
+          "compute_delta": "N/A",
+          "memory_delta": "N/A",
+          "robustness_delta": "Wins 8/8, 6/8, and 4/8 across the three logging policies",
+          "voi_exclusion_note": "N/A"
+        },
+        "source_spans": [
+          "Sec. 5.4",
+          "Table 4"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "baseline_type": "stripped_core",
+        "baseline_description": "The quality ranking baseline that ranks 50 videos by quality without category or whole-list target bonuses.",
+        "matched_constraints": "Same simulated viewers, randomized lists, response probabilities, tuning/evaluation split, and five seeds.",
+        "metric": "Expected hits per ten videos",
+        "baseline_value": "Category-level environment: 5.089; whole-list environment: 5.871",
+        "proposed_value": "FC gains: +0.241 in the category-level environment and +0.314 in the whole-list environment",
+        "net_delta_summary": "FC improves expected hits relative to the quality ranking by +0.241 and +0.314 in the two simulation environments",
+        "pareto_axes": {
+          "quality_delta": "+0.241 and +0.314 expected hits per ten videos",
+          "latency_log_ratio": "N/A",
+          "compute_delta": "N/A",
+          "memory_delta": "N/A",
+          "robustness_delta": "EHG beats both forests when repetition is within-group; forests lead when the entire mix affects every video",
+          "voi_exclusion_note": "N/A"
+        },
+        "source_spans": [
+          "Sec. 5.5",
+          "Table 5",
+          "Appendix C.3"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "baseline_type": "strong_prior",
+        "baseline_description": "The same forest policy with its learned targets shuffled across viewers, preserving the target set and retuning the policy weight.",
+        "matched_constraints": "Same simulated targets, viewers, response probabilities, validation retuning, and test evaluation; only target-to-viewer matching is changed.",
+        "metric": "Expected hits per list attributable to personalization",
+        "baseline_value": "Shuffled-target forest policy; exact values by eta are shown visually but not fully tabulated in the visible text",
+        "proposed_value": "At eta = 1, matching adds +0.311 hits for NL and +0.245 for FC over shuffled targets",
+        "net_delta_summary": "At eta = 0, matching adds about +0.001; at eta = 1, it adds +0.311 for NL and +0.245 for FC",
+        "pareto_axes": {
+          "quality_delta": "+0.001 at eta = 0; +0.311 NL and +0.245 FC at eta = 1",
+          "latency_log_ratio": "N/A",
+          "compute_delta": "N/A",
+          "memory_delta": "N/A",
+          "robustness_delta": "At eta = 0.50 each forest beats MeanShare in 3/5 seeds; at eta = 0.75 and 1 both win in all 5 seeds",
+          "voi_exclusion_note": "N/A"
+        },
+        "source_spans": [
+          "Sec. 5.6",
+          "Figure 3",
+          "Appendix C.4"
+        ]
+      }
+    ],
+    "assumption_perturbation_audit": {
+      "applicable": true,
+      "strictest_assumptions": [
+        "Replay evaluation keeps recorded user-video feedback fixed, so changing the list cannot reveal response changes to surrounding videos.",
+        "Identification of category-count effects requires consistency, conditional exchangeability given Z = (X, A), and positive overlap for each feasible mix."
+      ],
+      "origin": "canonical_testbed",
+      "relaxation_delta_vs_baseline": "Relaxing fixed replay feedback toward randomized surrounding-video interventions would allow cross-group response effects to be measured, but the manuscript does not execute this intervention for either method or baseline. Relaxing the overlap requirement by reducing exposure selectivity changes observed mix diversity and the reported forest-versus-UpliftRec gaps, but the equal-sized uniform-log resampling did not consistently reproduce the narrowing.",
+      "boundary_scientific_value": "The simulations expose a meaningful mechanism boundary between within-group repetition effects and whole-list effects, while the replay boundary is a data-design limitation rather than a demonstrated phase transition."
+    },
+    "causal_replacement_ablations": [
+      {
+        "claim_id": "C1",
+        "target": "Learned viewer-specific target mix versus the MeanShare population-average target.",
+        "replacement_baseline": "MeanShare using the same backend scores, candidate pools, logging policy, and ranking rule.",
+        "equivalent_budget_preserved": "yes",
+        "observed_delta": "MeanShare +1.972 NDCG@10 \u00d71,000 over the original ranking; FC +5.753 and NL +5.353 in the aggregate Table 3 columns, with FC another +3.782 and NL another +3.382 over MeanShare using unrounded scores.",
+        "status": "supported",
+        "source_spans": [
+          "Sec. 4.3",
+          "Sec. 4.4",
+          "Sec. 5.3",
+          "Table 3"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "target": "Viewer-specific matching of forest targets.",
+        "replacement_baseline": "Shuffle each forest's learned targets across viewers while preserving the target set and retuning the ranking weight.",
+        "equivalent_budget_preserved": "yes",
+        "observed_delta": "Matching adds about 0.001 expected hits at eta = 0 and, at eta = 1, adds 0.311 for NL and 0.245 for FC over shuffled targets.",
+        "status": "supported",
+        "source_spans": [
+          "Sec. 5.6",
+          "Figure 3",
+          "Appendix C.4"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "target": "Exposure-mix diversity as a possible cause of the narrowing forest lead.",
+        "replacement_baseline": "Equal-sized samples from the uniform log matched to the original group-count distributions but with reduced mix variety.",
+        "equivalent_budget_preserved": "yes",
+        "observed_delta": "With scores fixed for four backends, the forest lead over local rules did not consistently shrink.",
+        "status": "unsupported",
+        "source_spans": [
+          "Sec. 5.4",
+          "Appendix B.4"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "target": "Category-local versus whole-list response mechanism.",
+        "replacement_baseline": "EHG category-level estimator versus NL and FC forests under two simulated response environments with known probabilities.",
+        "equivalent_budget_preserved": "yes",
+        "observed_delta": "EHG beats both forests in all five seeds for within-group repetition; it trails both forests when the entire mix affects every video.",
+        "status": "supported",
+        "source_spans": [
+          "Sec. 5.5",
+          "Table 5",
+          "Appendix C.3"
+        ]
+      }
+    ],
+    "hype_and_scope_alignment": [
+      {
+        "claim_in_abstract": "Both forest variants outperform MeanShare on average in the main experiment.",
+        "supported_scope": "The aggregate Table 3 results report positive forest gains over MeanShare, and both forests beat MeanShare on NDCG@10 after averaging over eight backends and three policies for each of five seeds.",
+        "gap_evidence": "SASRec and Caser account for 88% of FC's NDCG@10 gain over the original ranking; across the other six backends, FC's mean advantage over MeanShare is 0.524 on the \u00d71,000 scale.",
+        "status": "supported"
+      },
+      {
+        "claim_in_abstract": "As the training data favor familiar categories and popular videos, each forest's median NDCG@10 lead over each UpliftRec variant narrows.",
+        "supported_scope": "Table 4 shows decreasing median gaps for all four forest-versus-UpliftRec comparisons across uniform, preference, and preference-plus-popularity logging.",
+        "gap_evidence": "The manuscript reports that reduced mix variety accompanies the narrowing, but equal-sized resampling from the uniform log did not consistently reproduce the effect; the causal explanation remains unresolved.",
+        "status": "scope_limited"
+      },
+      {
+        "claim_in_abstract": "EHG performs best when repetition affects videos in the same group, and forests lead when the mix affects every video, especially when viewers prefer different mixes.",
+        "supported_scope": "Two controlled simulation environments with known response probabilities show the stated ordering; at eta = 1, target matching adds 0.311 hits for NL and 0.245 for FC over shuffled targets.",
+        "gap_evidence": "The result is demonstrated in simulated response environments rather than in KuaiRec replay, whose fixed feedback cannot identify response changes to other videos.",
+        "status": "scope_limited"
+      }
+    ],
+    "technical_validity_audit": {
+      "proof_and_logic_status": "The visible formal development defines ten-item category shares, the one-slot exchange effect, consistency, conditional exchangeability, overlap, EHG, MTEF, and the reranking rule coherently. The manuscript explicitly limits causal interpretation where histories, candidate pools, or surrounding-list effects are uncontrolled; appendix proofs and detailed support/fallback rules are referenced but not included.",
+      "baseline_fairness_status": "Main comparisons use the same candidate pools, backend scores, validation selection, seeds, and reranking budget. MeanShare, MTEF, EHG, NL, and FC are compared under shared protocols; the simulation quality ranking and shuffled-target controls are explicit diagnostic baselines rather than unrestricted claims of universal superiority.",
+      "leakage_or_circularity_check": "None observed. The Big Matrix and Small Matrix share users but no user-video pair, evaluation candidates are fixed, and validation users are separated from test users; checkpoint and alpha selection use validation data.",
+      "compute_and_artifact_status": "The added burden is model fitting, nearest-profile retrieval, propensity weighting, forest allocation learning, and reranking; no runtime, memory, GPU, or wall-clock costs are reported. The work is not presented as real-time or high-assurance deployment. Code availability is not stated; the artifact is insufficiently specified for direct reproduction without the omitted appendices and implementation details. Code availability: insufficient_spec.",
+      "evidence_gaps": [
+        {
+          "claim_id": "C1",
+          "status": "scope_limited",
+          "impact": "localized_caveat",
+          "causal_path": "Fixed replay labels -> observed ranking metric differences without response adaptation to list composition -> limited scope for claims about platform-level causal list effects",
+          "detail": "KuaiRec replay holds recorded feedback fixed, so the main experiment directly evaluates ranking changes but not whether swapping surrounding videos changes future responses.",
+          "source_spans": [
+            "Sec. 3.4",
+            "Sec. 6"
+          ]
+        },
+        {
+          "claim_id": "C3",
+          "status": "unsupported",
+          "impact": "localized_caveat",
+          "causal_path": "Selective logging reduces observed mix diversity -> forest-versus-UpliftRec gaps narrow -> reduced diversity is not established as the cause",
+          "detail": "The matched uniform-log subsampling experiment with scores fixed for four backends did not consistently reproduce a shrinking forest lead.",
+          "source_spans": [
+            "Sec. 5.4",
+            "Appendix B.4"
+          ]
+        },
+        {
+          "claim_id": "C4",
+          "status": "scope_limited",
+          "impact": "localized_caveat",
+          "causal_path": "Controlled response functions -> method ordering in two simulations -> evidence for the corresponding mechanism classes rather than general real-platform behavior",
+          "detail": "The within-group and whole-list mechanism results use simulated known response probabilities and are not directly identified from KuaiRec replay.",
+          "source_spans": [
+            "Sec. 5.5",
+            "Appendix C.3"
+          ]
+        },
+        {
+          "claim_id": "C1",
+          "status": "unobservable",
+          "impact": "none",
+          "causal_path": "Omitted appendix details -> unavailable verification of support, fallback, and interval implementation -> reproduction details",
+          "detail": "Appendices A.1, A.3-A.5, B.1-B.4, and C.2-C.4 are referenced but not included in the supplied manuscript body.",
+          "source_spans": [
+            "Sec. 4.2",
+            "Sec. 4.4",
+            "Sec. 4.5",
+            "Appendix A.1",
+            "Appendix A.4",
+            "Appendix A.5"
+          ]
+        }
+      ],
+      "clarity_and_spec_status": "The manuscript gives an intuition-first progression from category swaps and confounding to formal estimands, algorithms, and experiments. The visible notation is mostly defined, but several Table 3 values and equation renderings are difficult to parse in the supplied text/images, and detailed support, fallback, cold-start, and resampling specifications are deferred to appendices."
+    },
+    "visibility": {
+      "body_truncated": false,
+      "appendix_available": false,
+      "appendix_included": false,
+      "appendix_truncated": false,
+      "body_chars_raw": 23094,
+      "body_chars_kept": 23094,
+      "appendix_chars_raw": 0,
+      "appendix_chars_kept": 0,
+      "mid_sentence_guard_triggered": false
+    },
+    "key_strengths": [
+      "[C1 vs strong_prior] NDCG@10: +3.357; 95% interval [2.481, 4.192]",
+      "[C1 vs naive_one_line] NDCG@10: FC gained another +3.782 over MeanShare using unrounded scores",
+      "[C3 vs same_budget] Median paired NDCG@10 gap, \u00d71,000: The FC\u2212EHG median gap decreases from 2.421 to 0.560 to 0.316 as logging becomes more selective",
+      "[C4 vs stripped_core] Expected hits per ten videos: FC improves expected hits relative to the quality ranking by +0.241 and +0.314 in the two simulation environments"
+    ],
+    "key_weaknesses_and_gaps": [
+      "[UNSUPPORTED | localized_caveat | C3] The matched uniform-log subsampling experiment with scores fixed for four backends did not consistently reproduce a shrinking forest lead. (Path: Selective logging reduces observed mix diversity -> forest-versus-UpliftRec gaps narrow -> reduced diversity is not established as the cause)",
+      "[SCOPE_LIMITED | localized_caveat | C1] KuaiRec replay holds recorded feedback fixed, so the main experiment directly evaluates ranking changes but not whether swapping surrounding videos changes future responses. (Path: Fixed replay labels -> observed ranking metric differences without response adaptation to list composition -> limited scope for claims about platform-level causal list effects)",
+      "[SCOPE_LIMITED | localized_caveat | C4] The within-group and whole-list mechanism results use simulated known response probabilities and are not directly identified from KuaiRec replay. (Path: Controlled response functions -> method ordering in two simulations -> evidence for the corresponding mechanism classes rather than general real-platform behavior)",
+      "[UNOBSERVABLE | none | C1] Appendices A.1, A.3-A.5, B.1-B.4, and C.2-C.4 are referenced but not included in the supplied manuscript body. (Path: Omitted appendix details -> unavailable verification of support, fallback, and interval implementation -> reproduction details)"
+    ],
+    "fatal_flaw_severity": "minor",
+    "fatal_flaw_reason": "KuaiRec replay holds recorded feedback fixed, so the main experiment directly evaluates ranking changes but not whether swapping surrounding videos changes future responses.",
+    "champion_strength": "solid",
+    "champion_reason": "The manuscript reports when whole-list forests outperform category-level UpliftRec variants and MeanShare, and when category-level Expected Hit Gain remains preferable, as exposure selectivity, cross-group effects, and heterogeneity in viewer preferences change.",
+    "novelty_lenses": {
+      "problem_necessity_and_consequence": "The problem is grounded in an external recommendation-policy issue: selective exposure limits evidence about alternative category mixes and list-level interactions. The pre-paper target is to determine when category-local response estimation is sufficient and when whole-list composition or viewer-specific targets matter; the manuscript does not introduce a new benchmark.",
+      "paradigm_and_structural_coupling": "The work couples logging-policy variation, category/group response estimation, whole-list target learning, and viewer-target matching through a common ten-item reranking rule. The formal components are mostly established policy-learning and uplift constructions, with the main structural distinction being category-local versus whole-list response dependence rather than a new algorithmic paradigm.",
+      "pre_paper_insight_and_cross_synthesis": "The reported synthesis is that EHG and forests are favored by different response mechanisms and that exposure concentration changes their relative lead. It connects recommender-system replay, continuous-treatment policy learning, exposure logging, and controlled response simulations within one experimental design.",
+      "stress_frontier_vs_sandbox": "The stress axes are selective exposure, reduced mix diversity, group-level versus whole-list response effects, item cold start, and heterogeneous ideal mixes. The main replay uses fixed KuaiRec feedback and ten-item lists, while causal changes to responses across surrounding videos are only simulated; added burden is primarily model fitting, reranking, and data construction, with no latency or memory accounting reported."
+    }
+  },
+  "oral_comparison": {
+    "status": "below_threshold"
+  },
+  "pairwise": {
+    "candidate_key": "CAND_Paper_\u521d\u7a3f_\u5f90\u701a\u81e3_\u738b\u7fbf\u73e7_\u5f20\u4ea6\u5f1b",
+    "model": "codex-cli:gpt-5.6-luna",
+    "n_anchors": 3,
+    "pw_win_rate": 0.3,
+    "pw_margin_mean": 0.0,
+    "anchor_keys": [
+      "NEURIPS2025_1mILyDyPDf",
+      "NEURIPS2025_cWEssTIwG5",
+      "NEURIPS2025_xKmlBQhgI4"
+    ],
+    "anchor_details": [
+      {
+        "ref_key": "NEURIPS2025_1mILyDyPDf",
+        "bidirectional": true,
+        "cand_won": false,
+        "outcome": "LOSS",
+        "position_consistent": true,
+        "cand_margin": -1.0,
+        "advocate_cand": "Paper_B addresses the broader external bottleneck of aligning sequential recommendations with latent user satisfaction, combining user-centric IRL, distributional reward modeling, and recommendation optimization with offline, simulated, and industrial evidence. Paper_A provides a useful but narrower protocol for choosing list mixes, with verified gains mainly in fixed-feedback replay and controlled simulations.",
+        "skeptic_cand": "Paper_B's core behavioral gains and online result survive, although the mental-satisfaction interpretation and several protocol details have localized caveats; omitted appendices are unobservable rather than contradictions. Paper_A likewise has no thesis-fatal defect, but its main causal and mechanism claims are explicitly scope-limited by fixed replay and simulated response environments.",
+        "verdict_reason": "Under E[H * Delta V], Paper_B's broader capability and frontier relevance, including reported industrial improvement, yield greater expected scientific contribution despite localized unsupported claims. Paper_A's credible deltas do not overcome its lower-consequence, largely replay- and simulation-bound scope.",
+        "winner_ab": "B",
+        "winner_ba": "A",
+        "verdict_reason_ab": "Under E[H * Delta V], Paper_B's broader capability and frontier relevance, including reported industrial improvement, yield greater expected scientific contribution despite localized unsupported claims. Paper_A's credible deltas do not overcome its lower-consequence, largely replay- and simulation-bound scope.",
+        "verdict_reason_ba": "Under Expected Scientific Contribution, Paper_A's verified nontrivial capability and conceptual shift address a broader external field bottleneck, so its surviving Delta V outweighs Paper_B's cleaner but more bounded evidence. Paper_B's localized scope limits and Paper_A's localized caveats do not constitute thesis-fatal defects, and cannot reverse the consequence-first comparison.",
+        "routing_override_note": "None",
+        "vote_cand_first": "ref",
+        "vote_ref_first": "ref"
+      },
+      {
+        "ref_key": "NEURIPS2025_cWEssTIwG5",
+        "bidirectional": true,
+        "cand_won": false,
+        "outcome": "LOSS",
+        "position_consistent": true,
+        "cand_margin": -1.0,
+        "advocate_cand": "Paper_B delivers a broader modeling advance for sequential recommendation, with verified gains over strong direct rivals across multiple datasets and sequence lengths, whereas Paper_A shows useful but more conditional gains whose mechanism evidence relies substantially on replay and simulation. Paper_B therefore has the larger net capability and frontier value over its internal baselines.",
+        "skeptic_cand": "Paper_A's core ranking comparisons and diagnostic simulations survive, with localized causal and scope caveats plus unobservable appendix details. Paper_B's benchmark superiority and component ablations survive despite localized dataset-label contradictions and unsupported exact efficiency claims; omitted proofs and runtime details are unobservable rather than contradicted.",
+        "verdict_reason": "Under the consequence-first rule, Paper_B advances a substantive external modeling bottleneck and demonstrates robust direct-rival improvements across standard and longer-context settings. Paper_A remains credible but its strongest causal and mechanism conclusions are more narrowly supported, so Paper_B has the higher expected contribution after claim survivability is accounted for.",
+        "winner_ab": "B",
+        "winner_ba": "A",
+        "verdict_reason_ab": "Under the consequence-first rule, Paper_B advances a substantive external modeling bottleneck and demonstrates robust direct-rival improvements across standard and longer-context settings. Paper_A remains credible but its strongest causal and mechanism conclusions are more narrowly supported, so Paper_B has the higher expected contribution after claim survivability is accounted for.",
+        "verdict_reason_ba": "Under expected scientific contribution, Paper_A combines higher-consequence frontier capability with surviving evidence of net value over strong internal baselines, while Paper_B's contribution remains more protocol-specific and causally bounded. Paper_A therefore wins despite localized uncertainty that does not overturn its core empirical advance.",
+        "routing_override_note": "None",
+        "vote_cand_first": "ref",
+        "vote_ref_first": "ref"
+      },
+      {
+        "ref_key": "NEURIPS2025_xKmlBQhgI4",
+        "bidirectional": true,
+        "cand_won": true,
+        "outcome": "WIN",
+        "position_consistent": true,
+        "cand_margin": 1.0,
+        "advocate_cand": "Paper_A delivers the deeper exogenous contribution: it characterizes when whole-list and personalized recommendation policies overcome category-local rules, with verified gains over strong and naive internal baselines. Paper_B shows broader empirical ranking improvements, but its contribution is a more incremental path-level contrastive enhancement over established graph recommenders.",
+        "skeptic_cand": "Paper_A's core comparative and mechanism claims survive, with replay and simulation scope limitations applying locally; omitted appendices are unobservable and neutral. Paper_B's ordering and component-ablation results survive within the reported protocol, but baseline-budget parity, variance, training-only path construction, and broader ablation coverage remain localized caveats rather than thesis-fatal defects.",
+        "verdict_reason": "Paper_A wins because its verified delta addresses a substantive policy-learning bottleneck and yields a transferable explanation of when different intervention paradigms are valuable, while its caveats do not defeat the primary gains. Paper_B is credible but primarily an incremental empirical architecture improvement, so its expected scientific contribution is lower after weighting capability gain by claim survivability.",
+        "winner_ab": "A",
+        "winner_ba": "B",
+        "verdict_reason_ab": "Paper_A wins because its verified delta addresses a substantive policy-learning bottleneck and yields a transferable explanation of when different intervention paradigms are valuable, while its caveats do not defeat the primary gains. Paper_B is credible but primarily an incremental empirical architecture improvement, so its expected scientific contribution is lower after weighting capability gain by claim survivability.",
+        "verdict_reason_ba": "Under the consequence-first E[H * Delta V] criterion, Paper_B combines higher-consequence policy insight with stronger direct-rival and mechanism-matched evidence, so its surviving contribution dominates Paper_A\u2019s modest recommendation-model improvement. Paper_A\u2019s localized uncertainties do not outweigh B\u2019s verified net capability and decision-relevant frontier gain.",
+        "routing_override_note": "None",
+        "vote_cand_first": "cand",
+        "vote_ref_first": "cand"
+      }
+    ],
+    "bidirectional": true,
+    "swap_consistency_rate": 1.0,
+    "k_refs": 10,
+    "var_hat": 0.085,
+    "ci_low": 0.1,
+    "ci_high": 0.8,
+    "ci_alpha": 0.1,
+    "total_latency_s": 69.753,
+    "has_margin_scale": false,
+    "cycle_diagnostics": {
+      "n_nodes": 3,
+      "n_edges": 3,
+      "n_triangles": 1,
+      "cycle_rank": 1,
+      "condorcet_3cycles": 0,
+      "grad_energy_ratio": 1.0,
+      "curl_energy_ratio": 0.0,
+      "harm_energy_ratio": 0.0,
+      "potential_scores": [
+        -0.6667,
+        0.3333,
+        0.3333
+      ],
+      "is_binary_flow": true,
+      "diagnostic_edge": [
+        "NEURIPS2025_1mILyDyPDf",
+        "NEURIPS2025_cWEssTIwG5",
+        0.5
+      ]
+    },
+    "escalated": true,
+    "escalation_reasons": [
+      "v41_full_3step_arbitration",
+      "value_credibility_gap(|r_V - r_H|=0.50>=0.30)",
+      "stage_b_c_disagreement(|r_ov - pw|=0.40)"
+    ],
+    "stratum_sizes": [
+      3,
+      4,
+      3
+    ],
+    "defender_by_paper": {
+      "CAND_Paper_\u521d\u7a3f_\u5f90\u701a\u81e3_\u738b\u7fbf\u73e7_\u5f20\u4ea6\u5f1b": [],
+      "NEURIPS2025_1mILyDyPDf": [
+        {
+          "charge_id": "Q1",
+          "verification_status": "contradicted",
+          "impact": "localized_caveat",
+          "evidence_span": "Sec. 5.3: \u201cIt is almost impossible to evaluate the learned mental reward model directly due to the lack of ground-truth mental reward labels.\u201d; \u201cThese observations indirectly validate the effectiveness of the mental reward model.\u201d Abstract: \u201cuncovering their internal satisfaction\u201d",
+          "affected_claims": [
+            "C6"
+          ],
+          "resolution_note": "The manuscript acknowledges that Fig. 3 provides only indirect evidence without ground-truth mental-reward labels, while the abstract and conclusion use stronger internal-satisfaction language. This confirms a localized hype overreach, but does not invalidate the reported behavioral-surrogate findings."
+        },
+        {
+          "charge_id": "Q2",
+          "verification_status": "unobservable",
+          "impact": "none",
+          "evidence_span": "Truncated/Omitted",
+          "affected_claims": [
+            "C4"
+          ],
+          "resolution_note": "The visible body reports only 100,000 trajectories filtered by \u201caveraged CTR>0.5\u201d and adds predicted mental rewards to the original rewards; no unfiltered or direct-CTR reward control is shown. Appendix evidence is unavailable, so the presence or absence of such controls is unobservable rather than unsupported."
+        }
+      ],
+      "NEURIPS2025_cWEssTIwG5": [
+        {
+          "charge_id": "Q1",
+          "verification_status": "contradicted",
+          "impact": "localized_caveat",
+          "evidence_span": "Sec. 4.2: \"The improvements are particularly significant on LastFM (19.13% on HR@10 and 18.34% on NDCG@10) and Foursquare (22.17% on HR@10 and 23.85% on NDCG@10).\" Table 2 assigns 19.13% and 18.34% to Yelp, and 22.17% and 23.85% to ML-1M. Sec. 4.2 long-range text: \"up to 11.27% gain in NDCG@20 for Foursquare\"; Table 3 assigns 11.27% to ML-1M and 3.75% to Foursquare.",
+          "affected_claims": [
+            "C3"
+          ],
+          "resolution_note": "The prose contains direct dataset-label contradictions with Tables 2\u20133. This is a localized reporting error because the tables retain the underlying results and the broader performance claim remains supported by the displayed comparisons."
+        }
+      ],
+      "NEURIPS2025_xKmlBQhgI4": [
+        {
+          "charge_id": "Q1",
+          "verification_status": "unobservable",
+          "impact": "none",
+          "evidence_span": "Truncated/Omitted",
+          "affected_claims": [
+            "C2"
+          ],
+          "resolution_note": "The excerpt does not disclose whether test interactions are excluded from center-path construction or target-guided sampling. Because appendix_included=false, the location where this control could be specified is omitted."
+        },
+        {
+          "charge_id": "Q2",
+          "verification_status": "unsupported",
+          "impact": "localized_caveat",
+          "evidence_span": "\u201cWe compute the average results 5 times for each dataset.\u201d; \u201cPECL achieves significant gains over the best-performing baseline models\u201d",
+          "affected_claims": [
+            "C3"
+          ],
+          "resolution_note": "The manuscript reports five-run averages and displayed baseline ordering, but provides no variance, confidence intervals, statistical tests, or cross-split evaluation supporting statistical significance or robust generalizability. The performance-ordering claim remains supported within the reported datasets and protocol."
+        }
+      ]
+    }
+  },
+  "ref_venue": "NeurIPS"
+}
